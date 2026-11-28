@@ -50,10 +50,9 @@ event OnGameReload()
 	RegisterForMenu(GIFT_MENU)
 	RegisterForMenu(CRAFTING_MENU)
 	RegisterForModEvent("SKICO_setConfigOverride", "OnSetConfigOverride")
+	; Sent by the HUD widget loader when it loads, and by SKI_WidgetManager shortly after each game load (the loader
+	; outlives a save load and must get this save's overrides).
 	RegisterForModEvent("SKIIM_hudItemCardReady", "OnHudItemCardReady")
-	; The HUD widget loader outlives a save load: give it this save's overrides (no effect if it isn't loaded yet; it
-	; asks with SKIIM_hudItemCardReady once it is).
-	PushOverridesToHUD()
 endEvent
 
 event OnHudItemCardReady(string a_eventName, string a_strArg, float a_numArg, Form a_sender)

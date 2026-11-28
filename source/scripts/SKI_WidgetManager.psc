@@ -45,14 +45,17 @@ event OnGameReload()
 	else
 		RegisterForMenu(HUD_MENU)
 	endIf
-	; The HUD widget loader outlives a save load: give it this save's layout. Then re-apply once shortly after load,
-	; after other scripts' OnGameReload (an MCM script may write the position as the game loads).
-	PushItemCardMetricsToHUD()
+	; The HUD widget loader outlives a save load but is closed during the loading screen, so it can't be updated here.
+	; Once the game is running, refresh it with this save's data and re-apply, after other scripts' OnGameReload (an MCM
+	; script may write the position as the game loads).
 	RegisterForSingleUpdate(3.0)
 endEvent
 
 event OnUpdate()
-	Reassert3DItemPosition()
+	Apply3DItemPosition()
+	; The same request the widget loader sends when it loads: SKI_SettingsManager pushes this save's MCM overrides and
+	; this script its layout (OnHudItemCardReady); the loader recomputes and writes the position from them.
+	SendModEvent("SKIIM_hudItemCardReady")
 endEvent
 
 
