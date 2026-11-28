@@ -224,9 +224,9 @@ class WidgetLoader extends MovieClip
 
    function updateItem3D()
    {
-      // Wait for the MCM overrides (SKI_SettingsManager sends them when this loader is ready), so the item card settings
-      // they change are known before the first write.
-      if(this._itemCardFile == undefined || this._itemCardOverrides == undefined)
+      // Computes from config.txt alone until the MCM overrides arrive (SKI_SettingsManager sends them at load and when
+      // this loader is ready; an older SKI_SettingsManager never does), then again with them.
+      if(this._itemCardFile == undefined)
       {
          return undefined;
       }
