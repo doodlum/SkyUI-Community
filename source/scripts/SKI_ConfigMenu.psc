@@ -346,7 +346,7 @@ event OnPageReset(string a_page)
 		SetCursorFillMode(TOP_TO_BOTTOM)
 
 		AddHeaderOption("$Item List")
-		AddTextOptionST("ITEMLIST_FONT_SIZE", "$Font Size", _sizes[_itemlistFontSizeIdx])
+		AddTextOptionST("ITEMLIST_FONT_SIZE", "$Font Size", FontSizeName(_itemlistFontSizeIdx))
 		AddSliderOptionST("ITEMLIST_QUANTITY_MIN_COUNT", "$Quantity Menu Min. Count", _itemlistQuantityMinCount)
 		AddMenuOptionST("ITEMLIST_CATEGORY_ICON_THEME", "$Category Icon Theme", _categoryIconThemeShortNames[_categoryIconThemeIdx])
 		AddToggleOptionST("ITEMLIST_NO_ICON_COLORS", "$Disable Icon Colors", _itemlistNoIconColors)
@@ -797,18 +797,18 @@ endState
 state ITEMLIST_FONT_SIZE ; TEXT
 
 	event OnSelectST()
-		if (_itemlistFontSizeIdx < _sizes.length - 1)
+		if (_itemlistFontSizeIdx < 3)
 			_itemlistFontSizeIdx += 1
 		else
 			_itemlistFontSizeIdx = 0
 		endif
-		SetTextOptionValueST(_sizes[_itemlistFontSizeIdx])
+		SetTextOptionValueST(FontSizeName(_itemlistFontSizeIdx))
 		ApplyItemListFontSize()
 	endEvent
 
 	event OnDefaultST()
 		_itemlistFontSizeIdx = 1
-		SetTextOptionValueST(_sizes[_itemlistFontSizeIdx])
+		SetTextOptionValueST(FontSizeName(_itemlistFontSizeIdx))
 		ApplyItemListFontSize()
 	endEvent
 
@@ -1607,7 +1607,7 @@ function ApplyItemListFontSize()
 		SKI_SettingsManagerInstance.SetOverride("ListLayout$columns$equipColumn$border", "<0, 10, 3, 3>")
 		SKI_SettingsManagerInstance.SetOverride("ListLayout$columns$iconColumn$border", "<0, 3, 3, 3>")
 	; Large
-	else
+	elseIf (_itemlistFontSizeIdx == 2)
 		SKI_SettingsManagerInstance.SetOverride("ListLayout$defaults$label$textFormat$size", "14")
 		SKI_SettingsManagerInstance.SetOverride("ListLayout$defaults$entry$textFormat$size", "18")
 		SKI_SettingsManagerInstance.SetOverride("ListLayout$vars$n_iconSize$value", "20")
@@ -1615,7 +1615,25 @@ function ApplyItemListFontSize()
 		SKI_SettingsManagerInstance.SetOverride("ListLayout$columns$equipColumn$indent", "-30")
 		SKI_SettingsManagerInstance.SetOverride("ListLayout$columns$equipColumn$border", "<0, 10, 3.2, 3.2>")
 		SKI_SettingsManagerInstance.SetOverride("ListLayout$columns$iconColumn$border", "<0, 4, 3.2, 3.2>")
+	; Extra Large
+	else
+		SKI_SettingsManagerInstance.SetOverride("ListLayout$defaults$label$textFormat$size", "16")
+		SKI_SettingsManagerInstance.SetOverride("ListLayout$defaults$entry$textFormat$size", "22")
+		SKI_SettingsManagerInstance.SetOverride("ListLayout$vars$n_iconSize$value", "24")
+		SKI_SettingsManagerInstance.SetOverride("ListLayout$vars$a_textBorder$value", "<0, 0, 0.4, 0>")
+		SKI_SettingsManagerInstance.SetOverride("ListLayout$columns$equipColumn$indent", "-34")
+		SKI_SettingsManagerInstance.SetOverride("ListLayout$columns$equipColumn$border", "<0, 10, 3.6, 3.6>")
+		SKI_SettingsManagerInstance.SetOverride("ListLayout$columns$iconColumn$border", "<0, 4, 3.6, 3.6>")
 	endIf
+endFunction
+
+; Item list font sizes: Small, Medium and Large share _sizes with the other size options; Extra Large is only offered
+; for the font.
+string function FontSizeName(int a_idx)
+	if (a_idx == 3)
+		return "$Extra Large"
+	endIf
+	return _sizes[a_idx]
 endFunction
 
 function Apply3DItemXOffset()
