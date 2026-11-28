@@ -3,6 +3,7 @@ scriptname SKI_WidgetManager extends SKI_QuestBase
 ; CONSTANTS ---------------------------------------------------------------------------------------
 
 string property		HUD_MENU	= "HUD Menu" autoReadonly
+string property		JOURNAL_MENU	= "Journal Menu" autoReadonly
 
 
 ; PRIVATE VARIABLES -------------------------------------------------------------------------------
@@ -34,6 +35,9 @@ event OnGameReload()
 	RegisterForModEvent("SKIWF_widgetError", "OnWidgetError")
 	RegisterForModEvent("SKIIM_itemCardMetrics", "OnItemCardMetrics")
 	RegisterForModEvent("SKIIM_hudItemCardReady", "OnHudItemCardReady")
+	; MCM scripts can write the 3D item position (MCM Helper's SKI_ConfigMenu, older SkyUI MCMs); undo that when the
+	; journal (which hosts the MCM) closes, before any item menu can open.
+	RegisterForMenu(JOURNAL_MENU)
 	Apply3DItemPosition()
 	CleanUp()
 	if (UI.IsMenuOpen(HUD_MENU))
@@ -50,6 +54,15 @@ event OnMenuOpen(string a_menuName)
 	if (a_menuName == HUD_MENU)
 		UnregisterForMenu(HUD_MENU)
 		InitWidgetLoader()
+	endIf
+endEvent
+
+event OnMenuClose(string a_menuName)
+	if (a_menuName == JOURNAL_MENU)
+		; The saved position first (in case the HUD widget loader was replaced), then the HUD's current computation,
+		; which only writes when it differs.
+		Apply3DItemPosition()
+		UI.Invoke(HUD_MENU, "_root.widgetLoaderContainer.widgetLoader.updateItem3D")
 	endIf
 endEvent
 
