@@ -5,12 +5,17 @@ scriptname SKI_ConfigManager extends SKI_QuestBase hidden
 string property		JOURNAL_MENU	= "Journal Menu" autoReadonly
 string property		MENU_ROOT		= "_root.ConfigPanelFader.configPanel" autoReadonly
 
+; Maximum number of registered config menus (was 128, the largest array Papyrus can create without SKSE).
+int property		MAX_CONFIGS		= 1024 autoReadonly
+
 
 ; PRIVATE VARIABLES -------------------------------------------------------------------------------
 
 ; -- Version 1 --
 
-SKI_ConfigBase[]	_modConfigs
+; Form[] (SKI_ConfigBase entries) since version 5: SKSE can only create arrays over 128 entries as Form[]. The name is
+; kept because other plugins read it (MCM Helper finds its menus here).
+Form[]				_modConfigs
 string[]			_modNames
 int					_curConfigID	= 0
 int					_configCount	= 0
@@ -33,8 +38,8 @@ int					_updateCounter	= 0
 ; INITIALIZATION ----------------------------------------------------------------------------------
 
 event OnInit()
-	_modConfigs	= new SKI_ConfigBase[128]
-	_modNames	= new string[128]
+	_modConfigs	= Utility.CreateFormArray(MAX_CONFIGS)
+	_modNames	= Utility.CreateStringArray(MAX_CONFIGS, "")
 
 	OnGameReload()
 endEvent
@@ -42,6 +47,16 @@ endEvent
 ; @implements SKI_QuestBase
 event OnGameReload()
 	GoToState("")
+
+	; Saves from before version 5 hold a 128-entry SKI_ConfigBase[], which the VM drops on load (type change). Start a
+	; new list and have every menu register again.
+	if (_modConfigs == none || _modConfigs.length < MAX_CONFIGS || _modNames == none || _modNames.length < MAX_CONFIGS)
+		_modConfigs	= Utility.CreateFormArray(MAX_CONFIGS)
+		_modNames	= Utility.CreateStringArray(MAX_CONFIGS, "")
+		_curConfigID = 0
+		_configCount = 0
+		SendModEvent("SKICP_configManagerReset")
+	endIf
 	
 	RegisterForModEvent("SKICP_modSelected", "OnModSelect")
 	RegisterForModEvent("SKICP_pageSelected", "OnPageSelect")
@@ -70,7 +85,7 @@ event OnGameReload()
 	SendModEvent("SKICP_configManagerReady")
 
 	_updateCounter = 0
-	RegisterForSingleUpdate(5)
+	RegisterForSingleUpdate(1)
 endEvent
 
 
@@ -89,9 +104,11 @@ event OnUpdate()
 
 	SendModEvent("SKICP_configManagerReady")
 
-	if (_updateCounter < 6)
+	; Menus register when they receive SKICP_configManagerReady (or straight away, see SKI_ConfigBase); announce it
+	; every second for the first 30 seconds after a load so late menus don't wait, then every 30 seconds.
+	if (_updateCounter < 30)
 		_updateCounter += 1
-		RegisterForSingleUpdate(5)
+		RegisterForSingleUpdate(1)
 	else
 		RegisterForSingleUpdate(30)
 	endIf
@@ -121,8 +138,10 @@ event OnModSelect(string a_eventName, string a_strArg, float a_numArg, Form a_se
 			_activeConfig.CloseConfig()
 		endIf
 
-		_activeConfig = _modConfigs[configIndex]
-		_activeConfig.OpenConfig()
+		_activeConfig = _modConfigs[configIndex] as SKI_ConfigBase
+		if (_activeConfig)
+			_activeConfig.OpenConfig()
+		endIf
 	endIf
 	UI.InvokeBool(JOURNAL_MENU, MENU_ROOT + ".unlock", true)
 endEvent
@@ -162,8 +181,9 @@ event OnKeymapChange(string a_eventName, string a_strArg, float a_numArg, Form a
 	; Then test mod controls
 	int i = 0
 	while (conflictControl == "" && i < _modConfigs.length)
-		if (_modConfigs[i] != none)
-			conflictControl = _modConfigs[i].GetCustomControl(keyCode)
+		SKI_ConfigBase config = _modConfigs[i] as SKI_ConfigBase
+		if (config != none)
+			conflictControl = config.GetCustomControl(keyCode)
 			if (conflictControl != "")
 				conflictName = _modNames[i]
 			endIf
@@ -227,7 +247,7 @@ endEvent
 ; FUNCTIONS ---------------------------------------------------------------------------------------
 
 int function GetVersion()
-	return 4
+	return 5
 endFunction
 
 ; @interface
@@ -235,21 +255,17 @@ int function RegisterMod(SKI_ConfigBase a_menu, string a_modName)
 	GotoState("BUSY")
 	;Log("Registering config menu: " + a_menu + "(" + a_modName + ")")
 
-	if (_configCount >= 128)
+	; Already registered? (native search: a Papyrus loop over 1024 entries per registration was slow with many menus)
+	int existing = _modConfigs.Find(a_menu)
+	if (existing != -1)
+		GotoState("")
+		return existing
+	endIf
+
+	if (_configCount >= MAX_CONFIGS)
 		GotoState("")
 		return -1
 	endIf
-
-	; Already registered?
-	int i = 0
-	while (i < _modConfigs.length)
-		if (_modConfigs[i] == a_menu)
-			GotoState("")
-			return i
-		endIf
-
-		i += 1
-	endWhile
 
 	; New registration
 	int configID = NextID()
@@ -277,22 +293,15 @@ int function UnregisterMod(SKI_ConfigBase a_menu)
 	GotoState("BUSY")
 	;Log("Unregistering config menu: " + a_menu)
 
-	int i = 0
-	while (i < _modConfigs.length)
-		if (_modConfigs[i] == a_menu)
-			_modConfigs[i] = none
-			_modNames[i] = ""
-			_configCount -= 1
-
-			GotoState("")
-			return i
-		endIf
-
-		i += 1
-	endWhile
+	int i = _modConfigs.Find(a_menu)
+	if (i != -1)
+		_modConfigs[i] = none
+		_modNames[i] = ""
+		_configCount -= 1
+	endIf
 
 	GotoState("")
-	return -1
+	return i
 endFunction
 
 ; @interface
@@ -302,12 +311,8 @@ function ForceReset()
 
 	GotoState("BUSY")
 
-	int i = 0
-	while (i < _modConfigs.length)
-		_modConfigs[i] = none
-		_modNames[i] = ""
-		i += 1
-	endWhile
+	_modConfigs	= Utility.CreateFormArray(MAX_CONFIGS)
+	_modNames	= Utility.CreateStringArray(MAX_CONFIGS, "")
 
 	_curConfigID = 0
 	_configCount = 0
@@ -325,7 +330,7 @@ function CleanUp()
 	_configCount = 0
 	int i = 0
 	while (i < _modConfigs.length)
-		if (_modConfigs[i] == none || _modConfigs[i].GetFormID() == 0)
+		if (_modConfigs[i] == none || _modConfigs[i].GetFormID() == 0 || !(_modConfigs[i] as SKI_ConfigBase))
 			_modConfigs[i] = none
 			_modNames[i] = ""
 		else
@@ -338,19 +343,9 @@ function CleanUp()
 	GotoState("")
 endFunction
 
+; First free slot (native search).
 int function NextID()
-	int startIdx = _curConfigID
-
-	while (_modConfigs[_curConfigID] != none)
-		_curConfigID += 1
-		if (_curConfigID >= 128)
-			_curConfigID = 0
-		endIf
-		if (_curConfigID == startIdx)
-			return -1 ; Just to be sure.
-		endIf
-	endWhile
-
+	_curConfigID = _modConfigs.Find(none)
 	return _curConfigID
 endFunction
 
