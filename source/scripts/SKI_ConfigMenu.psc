@@ -63,13 +63,13 @@ int			_sortOrderButton			= 272 ; LEFT_THUMB
 ; State (no longer used: Disable Positioning was removed; kept so old saves load cleanly)
 bool		_3DItemDisablePositioning		= false
 
-; Internal
+; Internal (no longer used: the original 3D item INI values; kept so old saves load cleanly)
 float		_fInventory3DItemPosXWide
 float		_fInventory3DItemPosX
 float		_fMagic3DItemPosXWide
 float		_fMagic3DItemPosX
 
-; Flags
+; Flags (no longer used: the 3D item options have no flags now; kept so old saves load cleanly)
 int			_3DItemFlags
 
 ; -- Version 4 --
@@ -100,7 +100,7 @@ int			_effectWidgetFlags
 
 ; -- Version 5 --
 
-; Internal
+; Internal (no longer used: the original 3D item INI values; kept so old saves load cleanly)
 float		_fInventory3DItemPosZWide
 float		_fInventory3DItemPosZ
 float		_fMagic3DItemPosZWide
@@ -202,8 +202,6 @@ event OnVersionUpdate(int a_version)
 
 	if (a_version >= 3 && CurrentVersion < 3)
 		Debug.Trace(self + ": Updating to script version 3")
-
-		_3DItemFlags = OPTION_FLAG_NONE
 	endIf
 
 	if (a_version >= 4 && CurrentVersion < 4)

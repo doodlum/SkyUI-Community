@@ -45,6 +45,14 @@ event OnGameReload()
 	else
 		RegisterForMenu(HUD_MENU)
 	endIf
+	; The HUD widget loader outlives a save load: give it this save's layout. Then re-apply once shortly after load,
+	; after other scripts' OnGameReload (an MCM script may write the position as the game loads).
+	PushItemCardMetricsToHUD()
+	RegisterForSingleUpdate(3.0)
+endEvent
+
+event OnUpdate()
+	Reassert3DItemPosition()
 endEvent
 
 
@@ -59,10 +67,7 @@ endEvent
 
 event OnMenuClose(string a_menuName)
 	if (a_menuName == JOURNAL_MENU)
-		; The saved position first (in case the HUD widget loader was replaced), then the HUD's current computation,
-		; which only writes when it differs.
-		Apply3DItemPosition()
-		UI.Invoke(HUD_MENU, "_root.widgetLoaderContainer.widgetLoader.updateItem3D")
+		Reassert3DItemPosition()
 	endIf
 endEvent
 
@@ -181,8 +186,8 @@ endFunction
 
 ; 3D ITEM POSITION --------------------------------------------------------------------------------
 
-; Sent by ItemMenu.positionFloatingElements each time an item menu places its card: the measured layout
-; ("panel,w,xMin,xMax,yMin,y,safe,ox,oy", see skyui.util.ItemCardLayout). Kept in the save for the HUD.
+; Sent by the inventory menu each time it places its item card: the measured layout and the position it applied
+; ("panel,w,xMin,xMax,yMin,y,safe,ox,oy,x,z", see skyui.util.ItemCardLayout). Kept in the save for the HUD.
 event OnItemCardMetrics(string a_eventName, string a_strArg, float a_numArg, Form a_sender)
 	if (a_strArg == _itemCardMetrics)
 		return
@@ -210,6 +215,13 @@ function PushItemCardMetricsToHUD()
 		i += 1
 	endWhile
 	UI.InvokeFloatA("HUD Menu", "_root.widgetLoaderContainer.widgetLoader.setItemCardMetrics", args)
+endFunction
+
+; Undoes a write by another script: the saved position first (in case the HUD widget loader was replaced), then the
+; HUD's current computation, which only writes when it differs.
+function Reassert3DItemPosition()
+	Apply3DItemPosition()
+	UI.Invoke(HUD_MENU, "_root.widgetLoaderContainer.widgetLoader.updateItem3D")
 endFunction
 
 ; Fallback for a missing HUD widget loader: the 3D item position the item menus last applied (fields 10 and 11 of the

@@ -3,8 +3,8 @@
  * (which applies the 3D item position before an item menu opens).
  *
  * The game draws the 3D item where the fInventory/Magic3DItemPos{X,Z}[Wide] INI settings say, and only reads them when
- * an item menu opens, before the menu's own code runs. The item menus set them as they place the card, which keeps
- * later opens right; the HUD computes the same values from config.txt, the MCM overrides and the screen whenever one of
+ * an item menu opens, before the menu's own code runs. The inventory menu sets them as it places the card (the other
+ * inventory-type menus share its position, as in SkyUI 5.x), which keeps later opens right; the HUD computes the same values from config.txt, the MCM overrides and the screen whenever one of
  * those changes, so the next open is right too. Both use this class, so they cannot disagree.
  *
  * Coordinates are stage px of the item menus' 1280 x 720 stage ("showAll": visible area grows sideways on wider
@@ -23,8 +23,7 @@ class skyui.util.ItemCardLayout
     // Metrics of the stock SkyUI item menus (inventory list and item card), used until an item menu reports its own.
     // panel: list right edge + 25 px, from the visible left edge, at entryWidth 530; w: card width; xMin/xMax/yMin: card
     // bounds in its own space; y: card y before yOffset; safe: Stage.safeRect.x; ox/oy: stage position of the card's parent.
-    public static var DEFAULT_METRICS = {panel: 582.45, w: 428.5, xMin: 0, xMax: 428.51, yMin: -24, y: 434.3, safe: 15, ox: 0, oy: 0,
-                                         cardX: 0, cardY: -24};
+    public static var DEFAULT_METRICS = {panel: 582.45, w: 428.5, xMin: 0, xMax: 428.51, yMin: -24, y: 434.3, safe: 15, ox: 0, oy: 0};
 
     public static var INI_KEYS_X = ["fInventory3DItemPosX:Interface", "fInventory3DItemPosXWide:Interface",
                                     "fMagic3DItemPosX:Interface", "fMagic3DItemPosXWide:Interface"];

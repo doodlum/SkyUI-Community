@@ -51,6 +51,9 @@ event OnGameReload()
 	RegisterForMenu(CRAFTING_MENU)
 	RegisterForModEvent("SKICO_setConfigOverride", "OnSetConfigOverride")
 	RegisterForModEvent("SKIIM_hudItemCardReady", "OnHudItemCardReady")
+	; The HUD widget loader outlives a save load: give it this save's overrides (no effect if it isn't loaded yet; it
+	; asks with SKIIM_hudItemCardReady once it is).
+	PushOverridesToHUD()
 endEvent
 
 event OnHudItemCardReady(string a_eventName, string a_strArg, float a_numArg, Form a_sender)
