@@ -53,9 +53,7 @@ endEvent
 
 event OnUpdate()
 	Apply3DItemPosition()
-	; The same request the widget loader sends when it loads: SKI_SettingsManager pushes this save's MCM overrides and
-	; this script its layout (OnHudItemCardReady); the loader recomputes and writes the position from them.
-	SendModEvent("SKIIM_hudItemCardReady")
+	PushItemCardDataToHUD()
 endEvent
 
 
@@ -200,8 +198,19 @@ event OnItemCardMetrics(string a_eventName, string a_strArg, float a_numArg, For
 endEvent
 
 event OnHudItemCardReady(string a_eventName, string a_strArg, float a_numArg, Form a_sender)
-	PushItemCardMetricsToHUD()
+	PushItemCardDataToHUD()
 endEvent
+
+; This save's layout and MCM overrides to the HUD widget loader, which recomputes and writes the position. The
+; overrides are pushed from here because SKI_SettingsManager's quest has no load-game alias: its own event
+; registrations are only made when it first starts, which older saves did under an older SkyUI.
+function PushItemCardDataToHUD()
+	PushItemCardMetricsToHUD()
+	SKI_SettingsManager settings = Game.GetFormFromFile(0x0000080A, "SkyUI_SE.esp") as SKI_SettingsManager
+	if (settings)
+		settings.PushOverridesToHUD()
+	endIf
+endFunction
 
 function PushItemCardMetricsToHUD()
 	if (_itemCardMetrics == "")
