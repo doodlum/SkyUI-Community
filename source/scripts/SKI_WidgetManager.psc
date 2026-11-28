@@ -42,12 +42,12 @@ event OnGameReload()
 	CleanUp()
 	if (UI.IsMenuOpen(HUD_MENU))
 		InitWidgetLoader()
+		; The HUD widget loader outlives a save load: give it this save's layout and MCM overrides.
+		PushItemCardDataToHUD()
 	else
 		RegisterForMenu(HUD_MENU)
 	endIf
-	; The HUD widget loader outlives a save load but is closed during the loading screen, so it can't be updated here.
-	; Once the game is running, refresh it with this save's data and re-apply, after other scripts' OnGameReload (an MCM
-	; script may write the position as the game loads).
+	; Again shortly after load, after other scripts' OnGameReload (an MCM script may write the position as the game loads).
 	RegisterForSingleUpdate(3.0)
 endEvent
 
@@ -63,6 +63,7 @@ event OnMenuOpen(string a_menuName)
 	if (a_menuName == HUD_MENU)
 		UnregisterForMenu(HUD_MENU)
 		InitWidgetLoader()
+		PushItemCardDataToHUD()
 	endIf
 endEvent
 
