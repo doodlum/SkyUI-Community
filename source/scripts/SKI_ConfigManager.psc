@@ -59,8 +59,11 @@ event OnGameReload()
 	; Saves from before version 5 hold a 128-entry SKI_ConfigBase[], which the VM drops on load (type change). Start a
 	; new list and have every menu register again.
 	if (!_modConfigs || _modConfigs.length < MAX_CONFIGS || !_modNames || _modNames.length < MAX_CONFIGS)
-		_modConfigs	= Utility.CreateFormArray(MAX_CONFIGS)
-		_modNames	= Utility.CreateStringArray(MAX_CONFIGS, "")
+		; Create both before publishing either: a registration can run during the native calls.
+		Form[] configs = Utility.CreateFormArray(MAX_CONFIGS)
+		string[] names = Utility.CreateStringArray(MAX_CONFIGS, "")
+		_modConfigs	= configs
+		_modNames	= names
 		_curConfigID = 0
 		_configCount = 0
 		SendModEvent("SKICP_configManagerReset")
