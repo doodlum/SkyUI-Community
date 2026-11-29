@@ -198,7 +198,7 @@ class BarterMenu extends ItemMenu
         if (a_bSelected) {
             this.navPanel.addButton({text: (this.isViewingVendorItems() ? "$Buy" : "$Sell"), controls: this._activateControls});
             // On gamepad an item is nearly always selected, so the switch prompt has to be shown here too.
-            if (this._platform != 0)
+            if (this._platform != 0 && this._switchControls != undefined)
                 this.navPanel.addButton({text: "$Switch Tab", controls: this._switchControls});
         } else {
             this.navPanel.addButton({text: "$Exit", controls: this._cancelControls});
@@ -206,10 +206,13 @@ class BarterMenu extends ItemMenu
             if (this._platform == 0)
                 this.navPanel.addButton({text: "$Search", controls: this._searchControls});
             if (this._platform != 0) {
-                this.navPanel.addButton({text: "$Column", controls: this._sortColumnControls});
-                this.navPanel.addButton({text: "$Order", controls: this._sortOrderControls});
+                if (this._sortColumnControls.length > 0)
+                    this.navPanel.addButton({text: "$Column", controls: this._sortColumnControls});
+                if (this._sortOrderControls != undefined)
+                    this.navPanel.addButton({text: "$Order", controls: this._sortOrderControls});
             }
-            this.navPanel.addButton({text: "$Switch Tab", controls: this._switchControls});
+            if (this._switchControls != undefined)
+                this.navPanel.addButton({text: "$Switch Tab", controls: this._switchControls});
         }
         
         this.navPanel.updateButtons(true);

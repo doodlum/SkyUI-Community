@@ -255,7 +255,7 @@ class ContainerMenu extends ItemMenu
                 this.navPanel.addButton({text: this.itemCard.itemInfo.favorite ? "$Unfavorite" : "$Favorite", controls: skyui.defines.Input.YButton});
             }
             // On gamepad an item is nearly always selected, so the switch prompt has to be shown here too (GH #97).
-            if (this._platform != 0)
+            if (this._platform != 0 && this._switchControls != undefined)
                 this.navPanel.addButton({text: "$Switch Tab", controls: this._switchControls});
             if (!this._bEquipMode)
                 this.navPanel.addButton({text: "$Equip Mode", controls: this._equipModeControls});
@@ -265,10 +265,13 @@ class ContainerMenu extends ItemMenu
             if (this._platform == 0)
                 this.navPanel.addButton({text: "$Search", controls: this._searchControls});
             if (this._platform != 0) {
-                this.navPanel.addButton({text: "$Column", controls: this._sortColumnControls});
-                this.navPanel.addButton({text: "$Order", controls: this._sortOrderControls});
+                if (this._sortColumnControls.length > 0)
+                    this.navPanel.addButton({text: "$Column", controls: this._sortColumnControls});
+                if (this._sortOrderControls != undefined)
+                    this.navPanel.addButton({text: "$Order", controls: this._sortOrderControls});
             }
-            this.navPanel.addButton({text: "$Switch Tab", controls: this._switchControls});
+            if (this._switchControls != undefined)
+                this.navPanel.addButton({text: "$Switch Tab", controls: this._switchControls});
             
             if (this.isViewingContainer() && !this.bNPCMode)
                 this.navPanel.addButton({text: "$Take All", controls: skyui.defines.Input.XButton});			

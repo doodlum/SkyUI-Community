@@ -124,8 +124,10 @@ class GiftMenu extends ItemMenu
             if (this._platform == 0)
                 this.navPanel.addButton({text: "$Search", controls: this._searchControls});
             if (this._platform != 0) {
-                this.navPanel.addButton({text: "$Column", controls: this._sortColumnControls});
-                this.navPanel.addButton({text: "$Order", controls: this._sortOrderControls});
+                if (this._sortColumnControls.length > 0)
+                    this.navPanel.addButton({text: "$Column", controls: this._sortColumnControls});
+                if (this._sortOrderControls != undefined)
+                    this.navPanel.addButton({text: "$Order", controls: this._sortOrderControls});
             }
         }
         

@@ -50,7 +50,7 @@ class skyui.components.list.TabularList extends skyui.components.list.ScrollingL
         if (super.handleInput(details, pathToFocus))
             return true;
 
-        if (!this.disableInput && this._platform != 0) {
+        if (!this.disableInput && this._platform != 0 && details.skseKeycode >= 0) {
             if (Shared.GlobalFunc.IsKeyPressed(details)) {
                 if (details.skseKeycode == this._previousColumnKey) {
                     this._layout.selectColumn(this._layout.activeColumnIndex - 1);
@@ -72,13 +72,10 @@ class skyui.components.list.TabularList extends skyui.components.list.ScrollingL
 
     private function onConfigLoad(event: Object)
     {
-        var config = event.config;
-        
-        if (this._platform != 0) {
-            this._previousColumnKey = config["Input"].controls.gamepad.prevColumn;
-            this._nextColumnKey = config["Input"].controls.gamepad.nextColumn;
-            this._sortOrderKey = config["Input"].controls.gamepad.sortOrder;
-        }
+        var gamepad = event.config["Input"].controls.gamepad;
+        this._previousColumnKey = gamepad.prevColumn;
+        this._nextColumnKey = gamepad.nextColumn;
+        this._sortOrderKey = gamepad.sortOrder;
     }
 
     private function onLayoutChange(event: Object)

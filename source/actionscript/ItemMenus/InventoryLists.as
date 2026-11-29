@@ -27,6 +27,8 @@ class InventoryLists extends MovieClip
     
     private var _searchKey: Number = -1;
     private var _switchTabKey: Number = -1;
+    private var _pcSwitchTabKey: Number = -1;
+    private var _gamepadSwitchTabKey: Number = -1;
     private var _sortOrderKey: Number = -1;
     private var _sortOrderKeyHeld: Boolean = false;
     
@@ -199,6 +201,7 @@ class InventoryLists extends MovieClip
     public function setPlatform(a_platform: Number, a_bPS3Switch: Boolean)
     {
         this._platform = a_platform;
+        this._switchTabKey = a_platform == 0 ? this._pcSwitchTabKey : this._gamepadSwitchTabKey;
 
         this.categoryList.setPlatform(a_platform,a_bPS3Switch);
         this.itemList.setPlatform(a_platform,a_bPS3Switch);
@@ -211,7 +214,7 @@ class InventoryLists extends MovieClip
             return false;
 
         if (this._platform != 0) {
-            if (details.skseKeycode == this._sortOrderKey) {
+            if (this._sortOrderKey >= 0 && details.skseKeycode == this._sortOrderKey) {
                 if (details.value == "keyDown") {
                     this._sortOrderKeyHeld = true;
 
@@ -257,7 +260,7 @@ class InventoryLists extends MovieClip
             }
             
             // Toggle tab (default ALT)
-            if (this.tabBar != undefined && details.skseKeycode == this._switchTabKey) {
+            if (this.tabBar != undefined && this._switchTabKey >= 0 && details.skseKeycode == this._switchTabKey) {
                 this.tabBar.tabToggle();
                 return true;
             }
@@ -387,12 +390,10 @@ class InventoryLists extends MovieClip
         var config = event.config;
         this._searchKey = config["Input"].controls.pc.search;
         
-        if (this._platform == 0)
-            this._switchTabKey = config["Input"].controls.pc.switchTab;
-        else {
-            this._switchTabKey = config["Input"].controls.gamepad.switchTab;
-            this._sortOrderKey = config["Input"].controls.gamepad.sortOrder;
-        }
+        this._pcSwitchTabKey = config["Input"].controls.pc.switchTab;
+        this._gamepadSwitchTabKey = config["Input"].controls.gamepad.switchTab;
+        this._sortOrderKey = config["Input"].controls.gamepad.sortOrder;
+        this._switchTabKey = this._platform == 0 ? this._pcSwitchTabKey : this._gamepadSwitchTabKey;
     }
 
     private function onFilterChange()

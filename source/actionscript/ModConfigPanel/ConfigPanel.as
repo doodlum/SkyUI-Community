@@ -764,9 +764,12 @@ class ConfigPanel extends MovieClip
     // @SKSE
     private function EndRemapMode(a_keyCode: Number)
     {
-        this.selectedKeyCode = a_keyCode;
-        this._state = ConfigPanel.WAIT_FOR_SELECT;
-        skse.SendModEvent("SKICP_keymapChanged", null, this._currentRemapOption);
+        // SKSE also reports -1 for an unsupported button. Only requestUnmap should clear a binding.
+        if (a_keyCode >= 0) {
+            this.selectedKeyCode = a_keyCode;
+            this._state = ConfigPanel.WAIT_FOR_SELECT;
+            skse.SendModEvent("SKICP_keymapChanged", null, this._currentRemapOption);
+        }
         this._remapDelayID = setInterval(this, "clearRemap", 200);
         
         skyui.util.DialogManager.close();

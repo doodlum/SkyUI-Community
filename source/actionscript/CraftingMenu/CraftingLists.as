@@ -151,7 +151,7 @@ class CraftingLists extends MovieClip
       }
       if(this._platform != 0)
       {
-         if(details.skseKeycode == this._sortOrderKey)
+         if(this._sortOrderKey >= 0 && details.skseKeycode == this._sortOrderKey)
          {
             if(details.value == "keyDown")
             {
@@ -317,10 +317,7 @@ class CraftingLists extends MovieClip
    {
       var _loc2_ = event.config;
       this._searchKey = _loc2_.Input.controls.pc.search;
-      if(this._platform != 0)
-      {
-         this._sortOrderKey = _loc2_.Input.controls.gamepad.sortOrder;
-      }
+      this._sortOrderKey = _loc2_.Input.controls.gamepad.sortOrder;
    }
    function onItemListInvalidate()
    {

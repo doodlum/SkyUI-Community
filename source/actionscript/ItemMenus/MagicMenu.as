@@ -77,7 +77,7 @@ class MagicMenu extends ItemMenu
                 gfx.io.GameDelegate.call("CloseTweenMenu",[]);
             } else if (!this.inventoryLists.itemList.disableInput) {
                 // Gamepad back || ALT (default) || 'I'
-                if (details.skseKeycode == this._switchTabKey || details.control == "Quick Inventory")
+                if ((this._switchTabKey >= 0 && details.skseKeycode == this._switchTabKey) || details.control == "Quick Inventory")
                     this.openInventoryMenu(true);
             }
         }
@@ -190,7 +190,7 @@ class MagicMenu extends ItemMenu
                 this.navPanel.addButton({text: "$Unlock", controls: skyui.defines.Input.XButton});
 
             // On gamepad a spell is nearly always selected, so the switch prompt has to be shown here too.
-            if (this._platform != 0)
+            if (this._platform != 0 && this._switchControls != undefined)
                 this.navPanel.addButton({text: "$Inventory", controls: this._switchControls});
 
         } else {
@@ -199,10 +199,13 @@ class MagicMenu extends ItemMenu
             if (this._platform == 0)
                 this.navPanel.addButton({text: "$Search", controls: this._searchControls});
             if (this._platform != 0) {
-                this.navPanel.addButton({text: "$Column", controls: this._sortColumnControls});
-                this.navPanel.addButton({text: "$Order", controls: this._sortOrderControls});
+                if (this._sortColumnControls.length > 0)
+                    this.navPanel.addButton({text: "$Column", controls: this._sortColumnControls});
+                if (this._sortOrderControls != undefined)
+                    this.navPanel.addButton({text: "$Order", controls: this._sortOrderControls});
             }
-            this.navPanel.addButton({text: "$Inventory", controls: this._switchControls});
+            if (this._switchControls != undefined)
+                this.navPanel.addButton({text: "$Inventory", controls: this._switchControls});
         }
         
         this.navPanel.updateButtons(true);

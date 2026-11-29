@@ -14,6 +14,7 @@ class ItemMenu extends MovieClip
     
     private var _searchKey: Number;
     private var _switchTabKey: Number;
+    private var _inputConfig: Object;
     
     private var _acceptControls: Object;
     private var _cancelControls: Object;
@@ -144,19 +145,9 @@ class ItemMenu extends MovieClip
         var itemList = a_config["ItemList"];
         this._quantityMinCount = itemList.quantityMenu.minCount;
         
-        var input = a_config["Input"];
-        if (this._platform == 0) {
-            this._switchTabKey = input.controls.pc.switchTab;
-        } else {
-            var gamepad = input.controls.gamepad;
-            this._switchTabKey = gamepad.switchTab;
-            this._sortColumnControls = [{keyCode: gamepad.prevColumn}, {keyCode: gamepad.nextColumn}];
-            this._sortOrderControls = {keyCode: gamepad.sortOrder};
-        }
-        
-        this._switchControls = {keyCode: this._switchTabKey};
-        
-        this._searchKey = input.controls.pc.search;
+        this._inputConfig = a_config["Input"];
+        this.updateListNavigationControls();
+        this._searchKey = this._inputConfig.controls.pc.search;
         this._searchControls = {keyCode: this._searchKey};
 
         this.updateBottomBar(false);
@@ -191,6 +182,26 @@ class ItemMenu extends MovieClip
         this.inventoryLists.setPlatform(a_platform,a_bPS3Switch);
         this.itemCard.SetPlatform(a_platform,a_bPS3Switch);
         this.bottomBar.setPlatform(a_platform,a_bPS3Switch);
+
+        if (this._inputConfig != undefined) {
+            this.updateListNavigationControls();
+            this._searchControls = {keyCode: this._searchKey};
+            this.updateBottomBar(this.shouldProcessItemsListInput(false) && this.inventoryLists.itemList.selectedEntry != undefined);
+        }
+    }
+
+    private function updateListNavigationControls()
+    {
+        var controls = this._inputConfig.controls;
+        if (this._platform == 0) {
+            this._switchTabKey = controls.pc.switchTab;
+        } else {
+            var gamepad = controls.gamepad;
+            this._switchTabKey = gamepad.switchTab;
+            this._sortColumnControls = skyui.defines.Input.getSortColumnControls(gamepad.prevColumn, gamepad.nextColumn);
+            this._sortOrderControls = gamepad.sortOrder >= 0 ? {keyCode: gamepad.sortOrder} : undefined;
+        }
+        this._switchControls = this._switchTabKey >= 0 ? {keyCode: this._switchTabKey} : undefined;
     }
 
     // @API

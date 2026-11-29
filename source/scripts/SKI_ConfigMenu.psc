@@ -388,11 +388,14 @@ event OnPageReset(string a_page)
 			AddKeyMapOptionST("EQUIP_MODE_KEY", "$Equip Mode", _equipModeKey)
 		else
 			AddKeyMapOptionST("SEARCH_KEY", "$Search", _searchKey, OPTION_FLAG_DISABLED)
-			AddKeyMapOptionST("SWITCH_TAB_BUTTON", "$Switch Tab", _switchTabButton)
-			AddKeyMapOptionST("PREV_COLUMN_BUTTON", "$Previous Column", _prevColumnButton)
-			AddKeyMapOptionST("NEXT_COLUMN_BUTTON", "$Next Column", _nextColumnButton)
-			AddKeyMapOptionST("SORT_ORDER_BUTTON", "$Order", _sortOrderButton)
 		endIf
+
+		AddEmptyOption()
+		AddHeaderOption("$SKI_GAMEPAD")
+		AddKeyMapOptionST("SWITCH_TAB_BUTTON", "$Switch Tab", _switchTabButton, OPTION_FLAG_WITH_UNMAP)
+		AddKeyMapOptionST("PREV_COLUMN_BUTTON", "$Previous Column", _prevColumnButton, OPTION_FLAG_WITH_UNMAP)
+		AddKeyMapOptionST("NEXT_COLUMN_BUTTON", "$Next Column", _nextColumnButton, OPTION_FLAG_WITH_UNMAP)
+		AddKeyMapOptionST("SORT_ORDER_BUTTON", "$Order", _sortOrderButton, OPTION_FLAG_WITH_UNMAP)
 
 		if (! isGamepad)
 			AddEmptyOption()
@@ -1215,11 +1218,9 @@ endState
 state SWITCH_TAB_BUTTON ; KEYMAP
 
 	event OnKeyMapChangeST(int a_keyCode, string a_conflictControl, string a_conflictName)
-		if (! ValidateKey(a_keyCode, true))
+		if (! PrepareItemListGamepadBinding(a_keyCode, _switchTabButton))
 			return
 		endIf
-
-		SwapItemListKey(a_keyCode, _switchTabButton)
 
 		_switchTabButton = a_keyCode
 		SetKeyMapOptionValueST(_switchTabButton)
@@ -1227,9 +1228,7 @@ state SWITCH_TAB_BUTTON ; KEYMAP
 	endEvent
 
 	event OnDefaultST()
-		_switchTabButton = 271
-		SetKeyMapOptionValueST(_switchTabButton)
-		SKI_SettingsManagerInstance.SetOverride("Input$controls$gamepad$switchTab", _switchTabButton)
+		OnKeyMapChangeST(271, "", "")
 	endEvent
 
 	event OnHighlightST()
@@ -1241,11 +1240,9 @@ endState
 state PREV_COLUMN_BUTTON ; KEYMAP
 
 	event OnKeyMapChangeST(int a_keyCode, string a_conflictControl, string a_conflictName)
-		if (! ValidateKey(a_keyCode, true))
+		if (! PrepareItemListGamepadBinding(a_keyCode, _prevColumnButton))
 			return
 		endIf
-
-		SwapItemListKey(a_keyCode, _prevColumnButton)
 
 		_prevColumnButton = a_keyCode
 		SetKeyMapOptionValueST(_prevColumnButton)
@@ -1253,9 +1250,7 @@ state PREV_COLUMN_BUTTON ; KEYMAP
 	endEvent
 
 	event OnDefaultST()
-		_prevColumnButton = 274
-		SetKeyMapOptionValueST(_prevColumnButton)
-		SKI_SettingsManagerInstance.SetOverride("Input$controls$gamepad$prevColumn", _prevColumnButton)
+		OnKeyMapChangeST(274, "", "")
 	endEvent
 
 	event OnHighlightST()
@@ -1267,11 +1262,9 @@ endState
 state NEXT_COLUMN_BUTTON ; KEYMAP
 
 	event OnKeyMapChangeST(int a_keyCode, string a_conflictControl, string a_conflictName)
-		if (! ValidateKey(a_keyCode, true))
+		if (! PrepareItemListGamepadBinding(a_keyCode, _nextColumnButton))
 			return
 		endIf
-
-		SwapItemListKey(a_keyCode, _nextColumnButton)
 
 		_nextColumnButton = a_keyCode
 		SetKeyMapOptionValueST(_nextColumnButton)
@@ -1279,9 +1272,7 @@ state NEXT_COLUMN_BUTTON ; KEYMAP
 	endEvent
 
 	event OnDefaultST()
-		_nextColumnButton = 275
-		SetKeyMapOptionValueST(_nextColumnButton)
-		SKI_SettingsManagerInstance.SetOverride("Input$controls$gamepad$nextColumn", _nextColumnButton)
+		OnKeyMapChangeST(275, "", "")
 	endEvent
 
 	event OnHighlightST()
@@ -1293,11 +1284,9 @@ endState
 state SORT_ORDER_BUTTON ; KEYMAP
 
 	event OnKeyMapChangeST(int a_keyCode, string a_conflictControl, string a_conflictName)
-		if (! ValidateKey(a_keyCode, true))
+		if (! PrepareItemListGamepadBinding(a_keyCode, _sortOrderButton))
 			return
 		endIf
-
-		SwapItemListKey(a_keyCode, _sortOrderButton)
 
 		_sortOrderButton = a_keyCode
 		SetKeyMapOptionValueST(_sortOrderButton)
@@ -1305,9 +1294,7 @@ state SORT_ORDER_BUTTON ; KEYMAP
 	endEvent
 
 	event OnDefaultST()
-		_sortOrderButton = 272
-		SetKeyMapOptionValueST(_sortOrderButton)
-		SKI_SettingsManagerInstance.SetOverride("Input$controls$gamepad$sortOrder", _sortOrderButton)
+		OnKeyMapChangeST(272, "", "")
 	endEvent
 
 	event OnHighlightST()
@@ -1511,6 +1498,23 @@ bool function ValidateKey(int a_keyCode, bool a_gamepad)
 		endIf
 	endIf
 
+	return true
+endFunction
+
+bool function PrepareItemListGamepadBinding(int a_keyCode, int a_current)
+	; Unmapping one action must never pick up a different unbound action.
+	if (a_keyCode == -1)
+		return true
+	endIf
+
+	; SKSE's gamepad key codes cover D-pad Up through Right Trigger.
+	if (a_keyCode < 266 || a_keyCode > 281)
+		return false
+	endIf
+
+	if (a_keyCode != a_current)
+		SwapItemListKey(a_keyCode, a_current)
+	endIf
 	return true
 endFunction
 

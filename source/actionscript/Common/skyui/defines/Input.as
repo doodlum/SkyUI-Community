@@ -60,4 +60,14 @@ class skyui.defines.Input
     static var Shift	   = {keyCode: 42};
     static var Space	   = {keyCode: 57};
     static var Alt		   = {keyCode: 56};
+
+    static function getSortColumnControls(a_previous: Number, a_next: Number)
+    {
+        var controls = [];
+        if (a_previous >= 0)
+            controls.push({keyCode: a_previous});
+        if (a_next >= 0)
+            controls.push({keyCode: a_next});
+        return controls;
+    }
 }

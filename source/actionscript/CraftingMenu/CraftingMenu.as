@@ -153,8 +153,10 @@ class CraftingMenu extends MovieClip
          }
          if(this._platform != 0)
          {
-            this.navPanel.addButton({text:"$Column",controls:this._sortColumnControls});
-            this.navPanel.addButton({text:"$Order",controls:this._sortOrderControls});
+            if(this._sortColumnControls.length > 0)
+               this.navPanel.addButton({text:"$Column",controls:this._sortColumnControls});
+            if(this._sortOrderControls != undefined)
+               this.navPanel.addButton({text:"$Order",controls:this._sortOrderControls});
          }
       }
       if(this.bCanCraft && this.ButtonText[CraftingMenu.CRAFT_BUTTON] != "")
@@ -232,8 +234,11 @@ class CraftingMenu extends MovieClip
       {
          this._acceptControls = skyui.defines.Input.Accept;
          this._cancelControls = skyui.defines.Input.Cancel;
-         this._sortColumnControls = skyui.defines.Input.SortColumn;
-         this._sortOrderControls = skyui.defines.Input.SortOrder;
+         if(this._sortColumnControls == undefined)
+         {
+            this._sortColumnControls = skyui.defines.Input.SortColumn;
+            this._sortOrderControls = skyui.defines.Input.SortOrder;
+         }
       }
       this._searchControls = skyui.defines.Input.Space;
       this.ItemInfo.SetPlatform(a_platform,a_bPS3Switch);
@@ -440,11 +445,9 @@ class CraftingMenu extends MovieClip
          }
       }
       this.ItemList.layout = _loc5_;
-      var _loc7_ = a_config.Input.controls.gamepad.prevColumn;
-      var _loc6_ = a_config.Input.controls.gamepad.nextColumn;
-      var _loc8_ = a_config.Input.controls.gamepad.sortOrder;
-      this._sortColumnControls = [{keyCode:_loc7_},{keyCode:_loc6_}];
-      this._sortOrderControls = {keyCode:_loc8_};
+      var gamepad = a_config.Input.controls.gamepad;
+      this._sortColumnControls = skyui.defines.Input.getSortColumnControls(gamepad.prevColumn,gamepad.nextColumn);
+      this._sortOrderControls = gamepad.sortOrder >= 0 ? {keyCode:gamepad.sortOrder} : undefined;
       this._searchKey = a_config.Input.controls.pc.search;
       this._searchControls = {keyCode:this._searchKey};
    }
