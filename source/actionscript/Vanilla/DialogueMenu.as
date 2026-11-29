@@ -88,7 +88,7 @@ class DialogueMenu extends MovieClip
                // and ignores the press with no topic or input disabled.
                this.TopicList.onItemPress();
             }
-            else
+            else if(this.eMenuState == DialogueMenu.SHOW_GREETING || this.eMenuState == DialogueMenu.TOPIC_CLICKED)
             {
                this.onItemSelect({keyboardOrMouse: 1});
             }
