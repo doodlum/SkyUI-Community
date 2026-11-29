@@ -84,8 +84,9 @@ class DialogueMenu extends MovieClip
          {
             if(this.eMenuState == DialogueMenu.TOPIC_LIST_SHOWN)
             {
-               // Through the list, as Enter: it ignores the press with no topic selected or input disabled.
-               this.TopicList.onItemPress(1);
+               // Exactly as Enter (CenteredScrollingList.onItemPress with no argument): selects the centre topic,
+               // and ignores the press with no topic or input disabled.
+               this.TopicList.onItemPress();
             }
             else
             {
