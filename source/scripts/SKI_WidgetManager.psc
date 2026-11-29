@@ -191,10 +191,9 @@ endFunction
 ; Sent by the inventory menu each time it places its item card: the measured layout and the position it applied
 ; ("panel,w,xMin,xMax,yMin,y,safe,ox,oy,x,z", see skyui.util.ItemCardLayout). Kept in the save for the HUD.
 event OnItemCardMetrics(string a_eventName, string a_strArg, float a_numArg, Form a_sender)
-	if (a_strArg == _itemCardMetrics)
-		return
-	endIf
 	_itemCardMetrics = a_strArg
+	; Pushed even when unchanged: the HUD re-reads config.txt when it gets them, and a config.txt change (entryWidth
+	; with the card at the right edge, say) can leave the measured layout the same.
 	PushItemCardMetricsToHUD()
 endEvent
 

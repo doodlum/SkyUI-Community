@@ -44,6 +44,8 @@ class WidgetLoader extends MovieClip
    var _itemCardFile;          // {values: name -> value, vars: section -> {var -> value}} from config.txt
    var _itemCardOverrides;     // name -> value, from the MCM (SKI_SettingsManager)
    var _itemCardVarOverrides;  // section -> {var -> value}, from the MCM
+   var _itemCardOverrideIdx;  // setting name -> position in the override list (ConfigManager applies them in order)
+   var _itemCardVarOverrideIdx;  // section -> {var -> position}
    var _itemCardOverrideKeys;
    var _itemCardMetrics;       // reported by the inventory menu
    var _itemCardReadySent;
@@ -184,6 +186,8 @@ class WidgetLoader extends MovieClip
    {
       this._itemCardOverrides = {};
       this._itemCardVarOverrides = {};
+      this._itemCardOverrideIdx = {};
+      this._itemCardVarOverrideIdx = {};
       for(var i = 0; i < arguments.length; i++)
       {
          var k = this._itemCardOverrideKeys[i];
@@ -194,6 +198,7 @@ class WidgetLoader extends MovieClip
          if(WidgetLoader.ITEMCARD_KEYS[k] != undefined)
          {
             this._itemCardOverrides[WidgetLoader.ITEMCARD_KEYS[k]] = WidgetLoader.parseItemCardValue(arguments[i]);
+            this._itemCardOverrideIdx[WidgetLoader.ITEMCARD_KEYS[k]] = i;
             continue;
          }
          // "Section$vars$name$value": an overridden section variable
@@ -203,8 +208,10 @@ class WidgetLoader extends MovieClip
             if(this._itemCardVarOverrides[p[0]] == undefined)
             {
                this._itemCardVarOverrides[p[0]] = {};
+               this._itemCardVarOverrideIdx[p[0]] = {};
             }
             this._itemCardVarOverrides[p[0]][p[2]] = WidgetLoader.parseItemCardValue(arguments[i]);
+            this._itemCardVarOverrideIdx[p[0]][p[2]] = i;
          }
       }
       this.updateItem3D();
@@ -234,8 +241,22 @@ class WidgetLoader extends MovieClip
       for(var k in WidgetLoader.ITEMCARD_KEYS)
       {
          var name = WidgetLoader.ITEMCARD_KEYS[k];
-         var v = (this._itemCardOverrides != undefined && this._itemCardOverrides[name] != undefined) ? this._itemCardOverrides[name] : this._itemCardFile.values[name];
-         eff[name] = this.resolveItemCardVar(k.slice(0,k.indexOf("$")),v);
+         var section = k.slice(0,k.indexOf("$"));
+         var fileValue = this._itemCardFile.values[name];
+         // Like ConfigManager, the later of two overrides wins: one of the setting itself, and one of the section
+         // variable config.txt sets it to (an override of the variable also updates settings that reference it).
+         var directIdx = -1;
+         if(this._itemCardOverrides != undefined && this._itemCardOverrides[name] != undefined)
+         {
+            directIdx = this._itemCardOverrideIdx[name];
+         }
+         var varIdx = -1;
+         if(typeof fileValue == "string" && this._itemCardVarOverrideIdx != undefined && this._itemCardVarOverrideIdx[section] != undefined && this._itemCardVarOverrideIdx[section][fileValue] != undefined)
+         {
+            varIdx = this._itemCardVarOverrideIdx[section][fileValue];
+         }
+         var v = directIdx > varIdx ? this._itemCardOverrides[name] : fileValue;
+         eff[name] = this.resolveItemCardVar(section,v);
       }
       var settings = skyui.util.ItemCardLayout.cardSettings(eff.entryWidth,eff.align,eff.xOffset,eff.yOffset);
       var vr = skyui.util.ItemCardLayout.visibleRectForAspect(this.itemCardScreenAspect());
