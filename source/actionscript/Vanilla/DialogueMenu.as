@@ -82,7 +82,15 @@ class DialogueMenu extends MovieClip
          // (Better Dialogue Controls).
          if(details.code == 32 && details.navEquivalent != gfx.ui.NavigationCode.ENTER)
          {
-            this.onItemSelect({keyboardOrMouse: 1});
+            if(this.eMenuState == DialogueMenu.TOPIC_LIST_SHOWN)
+            {
+               // Through the list, as Enter: it ignores the press with no topic selected or input disabled.
+               this.TopicList.onItemPress(1);
+            }
+            else
+            {
+               this.onItemSelect({keyboardOrMouse: 1});
+            }
          }
          else if(details.navEquivalent == gfx.ui.NavigationCode.TAB)
          {
