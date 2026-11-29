@@ -121,9 +121,9 @@ event OnGameReload()
 
 	CheckVersion()
 
-	; Register now instead of waiting for the next SKICP_configManagerReady (sent every second after a load); with many
-	; menus that wait added up. If the manager is busy, the next announcement registers this menu as before.
-	TryRegister(Game.GetFormFromFile(0x00000802, "SkyUI_SE.esp") as SKI_ConfigManager)
+	; Register now instead of waiting for the next SKICP_configManagerReady (every 5 seconds); with many menus that wait
+	; added up. If the manager isn't ready or is busy, the next announcement registers this menu as before.
+	SKI_RegisterAtManager(Game.GetFormFromFile(0x00000802, "SkyUI_SE.esp") as SKI_ConfigManager)
 endEvent
 
 
@@ -284,19 +284,21 @@ event OnConfigManagerReset(string a_eventName, string a_strArg, float a_numArg, 
 endEvent
 
 event OnConfigManagerReady(string a_eventName, string a_strArg, float a_numArg, Form a_sender)
-	TryRegister(a_sender as SKI_ConfigManager)
+	SKI_RegisterAtManager(a_sender as SKI_ConfigManager)
 endEvent
 
-function TryRegister(SKI_ConfigManager a_manager)
+; (Prefixed name: config scripts extend this, and a function of theirs with the same name would clash.)
+function SKI_RegisterAtManager(SKI_ConfigManager a_manager)
 	; Already registered?
 	if (_configManager == a_manager || a_manager == none)
 		return
 	endIf
 
-	_configID = a_manager.RegisterMod(self, ModName)
+	int configID = a_manager.RegisterMod(self, ModName)
 
-	; Success
-	if (_configID >= 0)
+	; Success, unless a concurrent call (immediate registration and an announcement) already registered it.
+	if (configID >= 0 && _configManager != a_manager)
+		_configID = configID
 		_configManager = a_manager
 		OnConfigRegister()
 		Debug.Trace(self + ": Registered " + ModName + " at MCM.")

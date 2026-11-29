@@ -85,7 +85,7 @@ event OnGameReload()
 	SendModEvent("SKICP_configManagerReady")
 
 	_updateCounter = 0
-	RegisterForSingleUpdate(1)
+	RegisterForSingleUpdate(5)
 endEvent
 
 
@@ -104,11 +104,10 @@ event OnUpdate()
 
 	SendModEvent("SKICP_configManagerReady")
 
-	; Menus register when they receive SKICP_configManagerReady (or straight away, see SKI_ConfigBase); announce it
-	; every second for the first 30 seconds after a load so late menus don't wait, then every 30 seconds.
-	if (_updateCounter < 30)
+	; Menus register straight away when they can (see SKI_ConfigBase); this announcement catches the rest.
+	if (_updateCounter < 6)
 		_updateCounter += 1
-		RegisterForSingleUpdate(1)
+		RegisterForSingleUpdate(5)
 	else
 		RegisterForSingleUpdate(30)
 	endIf
@@ -252,6 +251,12 @@ endFunction
 
 ; @interface
 int function RegisterMod(SKI_ConfigBase a_menu, string a_modName)
+	; Not initialised yet (a menu can register from its own OnInit before this quest's OnInit on a new game): try again
+	; on the next SKICP_configManagerReady.
+	if (!_modConfigs)
+		return -2
+	endIf
+
 	GotoState("BUSY")
 	;Log("Registering config menu: " + a_menu + "(" + a_modName + ")")
 
@@ -290,6 +295,10 @@ endFunction
 
 ; @interface
 int function UnregisterMod(SKI_ConfigBase a_menu)
+	if (!_modConfigs)
+		return -2
+	endIf
+
 	GotoState("BUSY")
 	;Log("Unregistering config menu: " + a_menu)
 
