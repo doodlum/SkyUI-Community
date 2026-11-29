@@ -45,8 +45,11 @@ bool				_listLock		= false
 ; INITIALIZATION ----------------------------------------------------------------------------------
 
 event OnInit()
-	_modConfigs	= Utility.CreateFormArray(MAX_CONFIGS)
-	_modNames	= Utility.CreateStringArray(MAX_CONFIGS, "")
+	; Create both before publishing either: a registration can run during the native calls.
+	Form[] configs = Utility.CreateFormArray(MAX_CONFIGS)
+	string[] names = Utility.CreateStringArray(MAX_CONFIGS, "")
+	_modConfigs	= configs
+	_modNames	= names
 
 	OnGameReload()
 endEvent
@@ -326,8 +329,10 @@ function ForceReset()
 
 	GotoState("BUSY")
 
-	_modConfigs	= Utility.CreateFormArray(MAX_CONFIGS)
-	_modNames	= Utility.CreateStringArray(MAX_CONFIGS, "")
+	Form[] configs = Utility.CreateFormArray(MAX_CONFIGS)
+	string[] names = Utility.CreateStringArray(MAX_CONFIGS, "")
+	_modConfigs	= configs
+	_modNames	= names
 
 	_curConfigID = 0
 	_configCount = 0
