@@ -1,7 +1,12 @@
 class FavoritesIconSetter implements skyui.components.list.IListProcessor
 {
+   // Always set (SkyUI's favorites menu has never applied the "no icon colors" setting). Inventory Interface Information
+   // Injector reads it here; when it is missing, I4 1.1.1 reads SKI_SettingsManager's Papyrus variables instead, which
+   // crashes the game on opening favorites on some game versions.
+   var _noIconColors;
    function FavoritesIconSetter()
    {
+      this._noIconColors = false;
    }
    function processList(a_list)
    {

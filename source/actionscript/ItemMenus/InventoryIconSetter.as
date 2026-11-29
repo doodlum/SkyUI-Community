@@ -44,6 +44,64 @@ class InventoryIconSetter implements skyui.components.list.IListProcessor
     }
 
 
+  /* ICON FUNCTIONS FOR OTHER MODS */
+
+    // One-argument icon functions, called on the icon setter by other mods (Inventory Interface Information Injector
+    // calls these by name, one entry at a time). Each gives an entry SkyUI's icon and color for its form type, as the
+    // same-named functions did before the lookup tables.
+
+    public function processArmorIcon(a_entryObject: Object)
+    {
+        InventoryIconSetter.processEntryWith(InventoryIconSetter._tables, a_entryObject);
+    }
+
+    public function processBookIcon(a_entryObject: Object)
+    {
+        InventoryIconSetter.processEntryWith(InventoryIconSetter._tables, a_entryObject);
+    }
+
+    public function processScrollIcon(a_entryObject: Object)
+    {
+        InventoryIconSetter.processEntryWith(InventoryIconSetter._tables, a_entryObject);
+    }
+
+    public function processWeaponIcon(a_entryObject: Object)
+    {
+        InventoryIconSetter.processEntryWith(InventoryIconSetter._tables, a_entryObject);
+    }
+
+    public function processAmmoIcon(a_entryObject: Object)
+    {
+        InventoryIconSetter.processEntryWith(InventoryIconSetter._tables, a_entryObject);
+    }
+
+    public function processPotionIcon(a_entryObject: Object)
+    {
+        InventoryIconSetter.processEntryWith(InventoryIconSetter._tables, a_entryObject);
+    }
+
+    public function processMiscIcon(a_entryObject: Object)
+    {
+        InventoryIconSetter.processEntryWith(InventoryIconSetter._tables, a_entryObject);
+    }
+
+    public function processSoulGemIcon(a_entryObject: Object)
+    {
+        InventoryIconSetter.soulGemIcon(a_entryObject);
+    }
+
+    // Color only (a scroll's resistance), keeping the entry's icon: I4 sets its own icon first.
+    public function processResist(a_entryObject: Object)
+    {
+        var t: Object = InventoryIconSetter._tables;
+        if (a_entryObject.resistance == undefined || a_entryObject.resistance == t.avNone)
+            return;
+        var resistColor = t.resistColor[a_entryObject.resistance];
+        if (resistColor != undefined)
+            a_entryObject.iconColor = resistColor;
+    }
+
+
   /* PRIVATE FUNCTIONS */
 
     private function processEntry(a_entryObject: Object)
@@ -70,7 +128,7 @@ class InventoryIconSetter implements skyui.components.list.IListProcessor
                 break;
 
             case 2: // armor
-                InventoryIconSetter.processArmorIcon(t, e);
+                InventoryIconSetter.armorIcon(t, e);
                 break;
 
             case 3: // book
@@ -136,12 +194,12 @@ class InventoryIconSetter implements skyui.components.list.IListProcessor
                 break;
 
             case 11: // soul gem
-                InventoryIconSetter.processSoulGemIcon(e);
+                InventoryIconSetter.soulGemIcon(e);
                 break;
         }
     }
 
-    private static function processArmorIcon(t: Object, e: Object)
+    private static function armorIcon(t: Object, e: Object)
     {
         e.iconLabel = "default_armor";
         e.iconColor = 0xEDDA87;
@@ -186,7 +244,7 @@ class InventoryIconSetter implements skyui.components.list.IListProcessor
     }
 
     // Soul gems are rare in a list; kept as switches.
-    private static function processSoulGemIcon(a_entryObject: Object)
+    private static function soulGemIcon(a_entryObject: Object)
     {
         a_entryObject.iconLabel = "misc_soulgem";
         a_entryObject.iconColor = 0xE3E0FF;
