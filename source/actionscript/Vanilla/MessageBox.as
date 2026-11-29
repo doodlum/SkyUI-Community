@@ -217,6 +217,12 @@ class MessageBox extends MovieClip
             Selection.setFocus(btn);
          }
          btn.focused = 1;
+         // Highlight it here too: a new button can already have focus before the focusIn listener is attached
+         // (InitButtons), so the default button opened unhighlighted (Better MessageBox Controls showed it).
+         for (var i = 0; i < this.MessageButtons.length; i++) {
+            this.MessageButtons[i].ButtonText._alpha = (i == aiIndex) ? MessageBox.SELECTION_ROLLOVER_ALPHA : MessageBox.SELECTION_ROLLOUT_ALPHA;
+         }
+         this.lastTabIndex = aiIndex;
       }
    }
 

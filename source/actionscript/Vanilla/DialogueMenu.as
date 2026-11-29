@@ -78,7 +78,22 @@ class DialogueMenu extends MovieClip
    {
       if(this.bFadedIn && Shared.GlobalFunc.IsKeyPressed(details))
       {
-         if(details.navEquivalent == gfx.ui.NavigationCode.TAB)
+         // Spacebar selects the highlighted topic or skips the line being spoken, like Enter and a mouse click
+         // (Better Dialogue Controls).
+         if(details.code == 32 && details.navEquivalent != gfx.ui.NavigationCode.ENTER)
+         {
+            if(this.eMenuState == DialogueMenu.TOPIC_LIST_SHOWN)
+            {
+               // Exactly as Enter (CenteredScrollingList.onItemPress with no argument): selects the centre topic,
+               // and ignores the press with no topic or input disabled.
+               this.TopicList.onItemPress();
+            }
+            else if(this.eMenuState == DialogueMenu.SHOW_GREETING || this.eMenuState == DialogueMenu.TOPIC_CLICKED)
+            {
+               this.onItemSelect({keyboardOrMouse: 1});
+            }
+         }
+         else if(details.navEquivalent == gfx.ui.NavigationCode.TAB)
          {
             this.onCancelPress();
          }
