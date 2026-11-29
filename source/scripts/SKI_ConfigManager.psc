@@ -34,6 +34,13 @@ bool				_cleanupFlag	= false
 int					_addCounter		= 0
 int					_updateCounter	= 0
 
+; -- Version 5 --
+
+; Held while a registration changes the list. Many menus register at the same moment (each one as it starts); they
+; take turns instead of being turned away (the BUSY state turned away every concurrent call, so with hundreds of menus
+; most of them waited for the next SKICP_configManagerReady, round after round).
+bool				_listLock		= false
+
 
 ; INITIALIZATION ----------------------------------------------------------------------------------
 
@@ -47,6 +54,7 @@ endEvent
 ; @implements SKI_QuestBase
 event OnGameReload()
 	GoToState("")
+	_listLock = false
 
 	; Saves from before version 5 hold a 128-entry SKI_ConfigBase[], which the VM drops on load (type change). Start a
 	; new list and have every menu register again.
@@ -257,40 +265,35 @@ int function RegisterMod(SKI_ConfigBase a_menu, string a_modName)
 		return -2
 	endIf
 
-	GotoState("BUSY")
+	LockList()
 	;Log("Registering config menu: " + a_menu + "(" + a_modName + ")")
 
 	; Already registered? (native search: a Papyrus loop over 1024 entries per registration was slow with many menus)
-	int existing = _modConfigs.Find(a_menu)
-	if (existing != -1)
-		GotoState("")
-		return existing
-	endIf
-
-	if (_configCount >= MAX_CONFIGS)
-		GotoState("")
-		return -1
-	endIf
-
-	; New registration
-	int configID = NextID()
-
+	int configID = _modConfigs.Find(a_menu)
 	if (configID == -1)
-		GotoState("")
-		return -1
+		if (_configCount < MAX_CONFIGS)
+			; New registration
+			configID = NextID()
+			if (configID != -1)
+				_modConfigs[configID] = a_menu
+				_modNames[configID] = a_modName
+				_configCount += 1
+				; Track mods added in the current cycle so we don't have to display one message per mod
+				_addCounter += 1
+			endIf
+		endIf
 	endIf
 
-	_modConfigs[configID] = a_menu
-	_modNames[configID] = a_modName
-
-	_configCount += 1
-
-	; Track mods added in the current cycle so we don't have to display one message per mod
-	_addCounter += 1
-
-	GotoState("")
-
+	_listLock = false
 	return configID
+endFunction
+
+; Waits for another registration to finish changing the list.
+function LockList()
+	while (_listLock)
+		Utility.WaitMenuMode(0.01)
+	endWhile
+	_listLock = true
 endFunction
 
 ; @interface
@@ -299,7 +302,7 @@ int function UnregisterMod(SKI_ConfigBase a_menu)
 		return -2
 	endIf
 
-	GotoState("BUSY")
+	LockList()
 	;Log("Unregistering config menu: " + a_menu)
 
 	int i = _modConfigs.Find(a_menu)
@@ -309,7 +312,7 @@ int function UnregisterMod(SKI_ConfigBase a_menu)
 		_configCount -= 1
 	endIf
 
-	GotoState("")
+	_listLock = false
 	return i
 endFunction
 
