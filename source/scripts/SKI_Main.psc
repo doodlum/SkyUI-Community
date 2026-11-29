@@ -19,6 +19,8 @@ string property		ReqSWFVersion	= "5.2 SE"	autoReadonly
 
 bool property		ErrorDetected	= false auto
 
+string property		RACESEX_MENU	= "RaceSex Menu" autoReadonly
+
 
 ; PROPERTIES (Deprecated) --------------------------------------------------------------------------------------
 
@@ -143,6 +145,23 @@ event OnGameReload()
 	if (Utility.GetINIInt("iMinMemoryPageSize:Papyrus") <= 0 || Utility.GetINIInt("iMaxMemoryPageSize:Papyrus") <= 0 || Utility.GetINIInt("iMaxAllocatedMemoryBytes:Papyrus") <= 0)
 		Error(ERR_INI_PAPYRUS, "Your Papyrus INI settings are invalid. Please fix this, otherwise SkyUI will stop working at some point.")
 		return
+	endIf
+
+	; RaceMenu replaces the character creation menu that SkyUI also ships. If SkyUI's copy wins (SkyUI_SE.esp loads
+	; after RaceMenu.esp, so its archive has priority), RaceMenu's menu never appears: tell the user.
+	if (SKSE.GetPluginVersion("skee") > 0)
+		RegisterForMenu(RACESEX_MENU)
+	endIf
+endEvent
+
+event OnMenuOpen(string a_menuName)
+	if (a_menuName != RACESEX_MENU)
+		return
+	endIf
+	if (UI.GetBool(RACESEX_MENU, "_global.SkyUIRaceSexMenu"))
+		UnregisterForMenu(RACESEX_MENU)
+		Debug.MessageBox("SKYUI WARNING\n\nRaceMenu is installed, but SkyUI's character creation menu is being used instead of RaceMenu's.\n\n" \
+			+ "Load RaceMenu.esp after SkyUI_SE.esp in your load order (or let RaceMenu's files overwrite SkyUI's), then restart the game.")
 	endIf
 endEvent
 

@@ -28,6 +28,9 @@ class RaceSexPanels extends MovieClip
    function RaceSexPanels()
    {
       super();
+      // Marks this movie as SkyUI's character creation menu: SKI_Main checks it to tell RaceMenu users when this file
+      // is overriding RaceMenu's (RaceMenu has to load after SkyUI).
+      _global.SkyUIRaceSexMenu = true;
       Shared.GlobalFunc.MaintainTextFormat();
       Shared.GlobalFunc.SetLockFunction();
       this._CategoriesList = this._parent.CagetoryLockBaseInstance.CategoryInstance.List_mc;
