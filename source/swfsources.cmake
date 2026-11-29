@@ -92,6 +92,7 @@ endmacro()
 Add_SWF(bartermenu
     bartermenu.swf
     bartermenu.xml
+    Common/skyui/components/list/TabularList.as
     Common/skyui/defines {
         Actor.as
         Armor.as
@@ -162,6 +163,7 @@ Add_SWF(console
 Add_SWF(containermenu
     containermenu.swf
     containermenu.xml
+    Common/skyui/components/list/TabularList.as
     Common/skyui/defines {
         Actor.as
         Armor.as
@@ -234,6 +236,7 @@ Add_SWF(craftingmenu
     }
     Common/skyui/components/list {
         BasicListEntry.as
+        TabularList.as
         TabularListEntry.as
         ScrollingList.as
         ListLayout.as
@@ -358,6 +361,7 @@ Add_SWF(favoritesmenu
 Add_SWF(giftmenu
     giftmenu.swf
     giftmenu.xml
+    Common/skyui/components/list/TabularList.as
     Common/skyui/defines {
         Actor.as
         Armor.as
@@ -432,6 +436,7 @@ Add_SWF(hudmenu
 Add_SWF(inventorymenu
     inventorymenu.swf
     inventorymenu.xml
+    Common/skyui/components/list/TabularList.as
     Common/skyui/defines {
         Actor.as
         Armor.as
@@ -515,6 +520,7 @@ Add_SWF(lockpickingmenu
 Add_SWF(magicmenu
     magicmenu.swf
     magicmenu.xml
+    Common/skyui/components/list/TabularList.as
     Common/skyui/defines {
         Actor.as
         Armor.as
@@ -722,6 +728,7 @@ Add_SWF(skyui_inventorylists
     }
     Common/skyui/components/list {
         BasicListEntry.as
+        TabularList.as
         TabularListEntry.as
         ScrollingList.as
         ListLayout.as
