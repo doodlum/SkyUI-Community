@@ -103,7 +103,7 @@ class SettingsOptionItem extends MovieClip
    {
       this.textField.SetText(astrNew);
       if (astrNew == "$SaveGameMissingCreationsCheck" && this.textField.text == astrNew)
-         this.textField.SetText("Missing Creation Check");
+         this.textField.SetText(skyui.util.Translator.getFallback(astrNew));
    }
    function get selected()
    {

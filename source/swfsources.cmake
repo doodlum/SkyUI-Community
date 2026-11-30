@@ -584,6 +584,7 @@ Add_SWF(quest_journal
     quest_journal.swf
     quest_journal.xml
     Common/skyui/defines/Input.as
+    Common/skyui/util/Translator.as
     PauseMenu {
         InputMappingList.as
         JournalBottomBar.as
@@ -662,6 +663,7 @@ Add_SWF(skyui_buttonart
 Add_SWF(skyui_configpanel
     skyui/configpanel.swf
     skyui/configpanel.xml
+    Common/skyui/util/Translator.as
     Common/skyui/defines/Input.as
     ModConfigPanel {
         ColorDialog.as

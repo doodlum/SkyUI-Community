@@ -12529,6 +12529,18 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
         <item>NumPad0</item>
       </names>
     </item>
+    <item type="DefineSpriteTag" forceWriteAsLong="true" frameCount="0" hasEndTag="true" spriteId="680">
+      <subTags/>
+    </item>
+    <item type="ExportAssetsTag" forceWriteAsLong="true">
+      <tags>
+        <item>680</item>
+      </tags>
+      <names>
+        <item>__Packages.skyui.util.Translator</item>
+      </names>
+    </item>
+    <item type="DoInitActionTag" actionBytes="00" forceWriteAsLong="true" spriteId="680"/>
     <item type="ImportAssets2Tag" downloadNow="1" forceWriteAsLong="true" hasDigest="0" url="skyui\\ConfigPanel.swf">
       <tags>
         <item>304</item>
