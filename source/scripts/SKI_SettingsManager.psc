@@ -67,6 +67,7 @@ event OnMenuOpen(string a_menuName)
 	; Check if it's still open
 	if (UI.IsMenuOpen(a_menuName))
 		_currentMenu = a_menuName
+		UI.InvokeString(a_menuName, "_global.skyui.util.Translator.setFallbackLanguage", Utility.GetINIString("sLanguage:General"))
 		UI.InvokeStringA(a_menuName, MENU_ROOT + ".setExternalOverrideKeys", _overrideKeys)
 		UI.InvokeStringA(a_menuName, MENU_ROOT + ".setExternalOverrideValues", _overrideValues)
 	endIf

@@ -118,6 +118,7 @@ event OnUpdate()
 endEvent
 
 event OnMenuOpen(string a_menuName)
+	UI.InvokeString(a_menuName, "_global.skyui.util.Translator.setFallbackLanguage", Utility.GetINIString("sLanguage:General"))
 	GotoState("BUSY")
 	_activeConfig = none
 	UI.InvokeStringA(JOURNAL_MENU, MENU_ROOT + ".setModNames", _modNames);
