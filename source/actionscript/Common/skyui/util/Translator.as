@@ -9,6 +9,35 @@ class skyui.util.Translator
 	// keys, so with thousands of items it added up. Translations don't change while a menu is open.
 	private static var _cache: Object;
 
+	// English labels for keys added after SkyUI 5.2. Older translation packs may omit them.
+	private static var _fallback: Object = {
+		$Amber: "Amber",
+		$AyleidCrystal: "Ayleid Crystal",
+		$Backpack: "Back",
+		$BearTrap: "Bear Trap",
+		$BrokenWeapon: "Broken Weapon",
+		$BugJar: "Bug Jar",
+		$BuildingMaterial: "Building Material",
+		$CampingSupplies: "Camping Supplies",
+		$ClothingCloak: "Cloak",
+		$Dragon: "Dragon",
+		$DwarvenScrap: "Dwarven Scrap",
+		$ElderScroll: "Elder Scroll",
+		$FishingRod: "Fishing Rod",
+		$HorseTack: "Horse Tack",
+		$Instrument: "Instrument",
+		$Madness: "Madness",
+		$NetchLeather: "Netch Leather",
+		$Ordinator: "Ordinator",
+		$PetGear: "Pet Equipment",
+		$ScrollSpider: "Spider",
+		$SoulTomato: "Soul Tomato",
+		$d: "d",
+		$h: "h",
+		$m: "m",
+		$s: "s"
+	};
+
 
   /* PUBLIC FUNCTIONS */
 
@@ -36,6 +65,8 @@ class skyui.util.Translator
 		skyui.util.Translator._translator.text = a_str;
 
 		var result = skyui.util.Translator._translator.text;
+		if (result == a_str && skyui.util.Translator._fallback[a_str] != undefined)
+			result = skyui.util.Translator._fallback[a_str];
 		skyui.util.Translator._cache[a_str] = result;
 		return result;
 	}

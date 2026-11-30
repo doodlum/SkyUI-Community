@@ -102,6 +102,8 @@ class SettingsOptionItem extends MovieClip
    function set text(astrNew)
    {
       this.textField.SetText(astrNew);
+      if (astrNew == "$SaveGameMissingCreationsCheck" && this.textField.text == astrNew)
+         this.textField.SetText("Missing Creation Check");
    }
    function get selected()
    {
