@@ -116,6 +116,9 @@ string[]	_favGroupNames
 ; State
 int			_favCurGroupIdx				= 0
 
+; Bool
+bool		_bInitComplete				= FALSE
+
 
 ; PROPERTIES --------------------------------------------------------------------------------------
 
@@ -157,10 +160,16 @@ event OnConfigInit()
 	ApplySettings()
 endEvent
 
+event OnConfigRegister()
+	_bInitComplete = TRUE
+endEvent
+
 ; @implements SKI_QuestBase
 event OnGameReload()
 	parent.OnGameReload()
-	ApplySettings()
+	if _bInitComplete
+		ApplySettings()
+	endIf
 endEvent
 
 ; @implements SKI_QuestBase
