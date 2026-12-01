@@ -117,7 +117,7 @@ string[]	_favGroupNames
 int			_favCurGroupIdx				= 0
 
 ; Bool
-bool		_bInitComplete				= FALSE
+bool		_bInitComplete				= TRUE
 
 
 ; PROPERTIES --------------------------------------------------------------------------------------
@@ -140,6 +140,8 @@ SKI_FavoritesManager property		SKI_FavoritesManagerInstance auto
 
 ; @overrides SKI_ConfigBase
 event OnConfigInit()
+	_bInitComplete = false
+
 	; Translate strings to display in UI
 	_alignments = new string[3]
 	_alignments[0] = "$Left"
