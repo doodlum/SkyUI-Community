@@ -169,6 +169,8 @@ event OnGameReload()
 	parent.OnGameReload()
 	if _bInitComplete
 		ApplySettings()
+	else
+		_bInitComplete = TRUE
 	endIf
 endEvent
 
