@@ -77,7 +77,7 @@ class StatsPage extends MovieClip
    {
       this.onCategoryHighlight();
       gfx.io.GameDelegate.call("PlaySound",["UIMenuFocus"]);
-      if(event.scrollChanged == true)
+      if(event.scrollChanged == true && event.animated != true)
       {
          this.CategoryList._parent.gotoAndPlay("moveUp");
       }
@@ -86,7 +86,7 @@ class StatsPage extends MovieClip
    {
       this.onCategoryHighlight();
       gfx.io.GameDelegate.call("PlaySound",["UIMenuFocus"]);
-      if(event.scrollChanged == true)
+      if(event.scrollChanged == true && event.animated != true)
       {
          this.CategoryList._parent.gotoAndPlay("moveDown");
       }

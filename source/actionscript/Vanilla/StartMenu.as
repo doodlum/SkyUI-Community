@@ -761,7 +761,7 @@ class StartMenu extends MovieClip
    function onMainListMoveUp(event)
    {
       gfx.io.GameDelegate.call("PlaySound",["UIMenuFocus"]);
-      if(event.scrollChanged == true)
+      if(event.scrollChanged == true && event.animated != true)
       {
          this.MainList._parent.gotoAndPlay("moveUp");
       }
@@ -769,7 +769,7 @@ class StartMenu extends MovieClip
    function onMainListMoveDown(event)
    {
       gfx.io.GameDelegate.call("PlaySound",["UIMenuFocus"]);
-      if(event.scrollChanged == true)
+      if(event.scrollChanged == true && event.animated != true)
       {
          this.MainList._parent.gotoAndPlay("moveDown");
       }

@@ -367,7 +367,7 @@ class QuestsPage extends MovieClip
    {
       this.onQuestHighlight();
       gfx.io.GameDelegate.call("PlaySound",["UIMenuFocus"]);
-      if(event.scrollChanged == true)
+      if(event.scrollChanged == true && event.animated != true)
       {
          this.TitleList._parent.gotoAndPlay("moveUp");
       }
@@ -376,7 +376,7 @@ class QuestsPage extends MovieClip
    {
       this.onQuestHighlight();
       gfx.io.GameDelegate.call("PlaySound",["UIMenuFocus"]);
-      if(event.scrollChanged == true)
+      if(event.scrollChanged == true && event.animated != true)
       {
          this.TitleList._parent.gotoAndPlay("moveDown");
       }
