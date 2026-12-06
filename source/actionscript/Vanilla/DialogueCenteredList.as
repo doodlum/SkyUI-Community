@@ -33,6 +33,7 @@ class DialogueCenteredList extends Shared.CenteredScrollingList
    }
    function UpdateList()
    {
+      this.finishScrollAnimation();
       if(this.bPointerHighlight)
       {
          this.iSelectedIndex = this.iScrollPosition;
@@ -124,24 +125,14 @@ class DialogueCenteredList extends Shared.CenteredScrollingList
 
    function onMouseWheel(delta)
    {
-      if(!this.bDisableInput)
-      {
-         this.bPointerHighlight = true;
+      // Dialogue accepts the wheel anywhere while the topic list has input.
+      if (this.bDisableInput || delta == 0)
+         return;
 
-         if(delta < 0)
-         {
-            var _next_ = this.GetClipByIndex(this.iNumTopHalfEntries + 1);
-            if(_next_._visible == true) this.scrollPosition += 1;
-         }
-         else if(delta > 0)
-         {
-            var _prev_ = this.GetClipByIndex(this.iNumTopHalfEntries - 1);
-            if(_prev_._visible == true) this.scrollPosition -= 1;
-         }
-
-         this.iSelectedIndex = this.iScrollPosition;
-         this.UpdateList();
-      }
+      var direction = delta > 0 ? -1 : 1;
+      var adjacentClip = this.GetClipByIndex(this.iNumTopHalfEntries + direction);
+      if (adjacentClip && adjacentClip._visible)
+         this.moveCenteredSelection(direction, true);
    }
 
    function SetSelectedTopic(aiTopicIndex)

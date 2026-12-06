@@ -23,6 +23,11 @@ class Shared.CenteredScrollingList extends Shared.BSScrollingList
    var iScrollPosition;
    var iSelectedIndex;
    static var PLATFORM_PC = 0;
+   static var SCROLL_DURATION_MS = 120;
+   var scrollTimer;
+   var scrollStartedAt;
+   var scrollRestY;
+   var scrollOffset;
 
    function CenteredScrollingList()
    {
@@ -69,6 +74,7 @@ class Shared.CenteredScrollingList extends Shared.BSScrollingList
 
    function UpdateList()
    {
+      this.finishScrollAnimation();
       var baseY = this.GetClipByIndex(0)._y;
       var currentY = 0;
       var entryIdx = this.filterer.ClampIndex(0);
@@ -170,24 +176,77 @@ class Shared.CenteredScrollingList extends Shared.BSScrollingList
       this.SetEntryText(aEntryClip, aEntryObject);
    }
 
-   function _moveSelection(direction, eventType)
+   function moveCenteredSelection(direction, mouseDriven)
    {
       this.bPointerHighlight = true;
-      this.bMouseDrivenNav = false;
+      this.bMouseDrivenNav = mouseDriven == true;
+      var nextScroll = this.iScrollPosition + direction;
+      if (direction == 0 || nextScroll < 0 || nextScroll > this.iMaxScrollPosition)
+         return false;
 
-      var oldScroll = this.iScrollPosition;
-      var newScroll = this.iScrollPosition + direction;
-      
-      this.iScrollPosition = Math.max(0, Math.min(this.iMaxScrollPosition, newScroll));
-
-      if (oldScroll != this.iScrollPosition) {
-         this.UpdateList();
-         this.dispatchEvent({
-            type: eventType, 
-            index: this.iSelectedIndex, 
-            scrollChanged: true
-         });
+      // Remember where retained entries were drawn, including any in-flight motion.
+      var oldPositions = {};
+      var oldY = this._y;
+      for (var i = 0; i < this.iMaxItemsShown; i++) {
+         var clip = this.GetClipByIndex(i);
+         if (clip && clip._visible && clip.itemIndex != undefined)
+            oldPositions[clip.itemIndex] = oldY + clip._y;
       }
+
+      this.iScrollPosition = nextScroll;
+      this.UpdateList();
+
+      // Retarget from the new center row's previous position, or the nearest retained row at a clipped edge.
+      var anchor = this.GetClipByIndex(this.iNumTopHalfEntries);
+      if (anchor == undefined || oldPositions[anchor.itemIndex] == undefined) {
+         var adjacentSlot = this.iNumTopHalfEntries - direction;
+         anchor = this.GetClipByIndex(adjacentSlot);
+      }
+      if (anchor == undefined || oldPositions[anchor.itemIndex] == undefined)
+         return false;
+
+      this.scrollRestY = this._y;
+      this.scrollOffset = oldPositions[anchor.itemIndex] - (this.scrollRestY + anchor._y);
+      if (Math.abs(this.scrollOffset) < 0.5)
+         return false;
+
+      this._y = this.scrollRestY + this.scrollOffset;
+      this.scrollStartedAt = getTimer();
+      this.scrollTimer = setInterval(this, "updateScrollAnimation", 16);
+      return true;
+   }
+
+   function updateScrollAnimation()
+   {
+      var progress = (getTimer() - this.scrollStartedAt) / Shared.CenteredScrollingList.SCROLL_DURATION_MS;
+      if (progress >= 1) {
+         this.finishScrollAnimation();
+         return;
+      }
+      var remaining = 1 - progress;
+      this._y = this.scrollRestY + this.scrollOffset * remaining * remaining;
+   }
+
+   function finishScrollAnimation()
+   {
+      if (this.scrollTimer != undefined) {
+         clearInterval(this.scrollTimer);
+         this.scrollTimer = undefined;
+         this._y = this.scrollRestY;
+      }
+   }
+
+   function onUnload()
+   {
+      this.finishScrollAnimation();
+   }
+
+   function _moveSelection(direction, eventType)
+   {
+      var oldScroll = this.iScrollPosition;
+      var animated = this.moveCenteredSelection(direction);
+      if (oldScroll != this.iScrollPosition)
+         this.dispatchEvent({type: eventType, index: this.iSelectedIndex, scrollChanged: true, animated: animated});
    }
 
    function moveSelectionUp() { this._moveSelection(-1, "listMovedUp"); }
@@ -218,30 +277,21 @@ class Shared.CenteredScrollingList extends Shared.BSScrollingList
    }
    function onMouseWheel(delta)
    {
-      if (this.bDisableInput) return;
-      
-      if (!this.hitTest(_root._xmouse, _root._ymouse, true)) return;
-
-      this.bPointerHighlight = true;
-      this.bMouseDrivenNav = true;
-      
-      var oldScroll = this.iScrollPosition;
-      var oldSelectedIndex = this.iSelectedIndex;
-      var direction = (delta > 0) ? -1 : 1;
-      
-      this.iScrollPosition = Math.max(0, Math.min(this.iMaxScrollPosition, this.iScrollPosition + direction));
-      
-      if (oldScroll != this.iScrollPosition) {
-         this.UpdateList();
-         if (this.iSelectedIndex != oldSelectedIndex && this.iSelectedIndex != -1) {
-            this.dispatchEvent({
-               type: "selectionChange",
-               index: this.iSelectedIndex,
-               keyboardOrMouse: 0
-            });
-         }
-      }
+      if (!this.bDisableInput && this.hitTest(_root._xmouse, _root._ymouse, true))
+         this.scrollCenteredListWithWheel(delta);
    }
+
+   function scrollCenteredListWithWheel(delta)
+   {
+      if (delta == 0)
+         return;
+
+      var oldSelection = this.iSelectedIndex;
+      this.moveCenteredSelection(delta > 0 ? -1 : 1, true);
+      if (this.iSelectedIndex != oldSelection && this.iSelectedIndex != -1)
+         this.dispatchEvent({type: "selectionChange", index: this.iSelectedIndex, keyboardOrMouse: 0});
+   }
+
    function GetItemUnderMouse()
    {
       for (var i = 0; i < this.iMaxItemsShown; i++) {
@@ -288,6 +338,7 @@ class Shared.CenteredScrollingList extends Shared.BSScrollingList
 
    function onItemPress(aiKeyboardOrMouse)
    {
+      this.finishScrollAnimation();
       if (aiKeyboardOrMouse == undefined) 
       {
          var centerClip = this.GetClipByIndex(this.iNumTopHalfEntries);

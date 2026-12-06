@@ -699,7 +699,7 @@ class SystemPage extends MovieClip
    function onCategoryListMoveUp(event)
    {
       gfx.io.GameDelegate.call("PlaySound",["UIMenuFocus"]);
-      if(event.scrollChanged == true)
+      if(event.scrollChanged == true && event.animated != true)
       {
          this.CategoryList._parent.gotoAndPlay("moveUp");
       }
@@ -707,7 +707,7 @@ class SystemPage extends MovieClip
    function onCategoryListMoveDown(event)
    {
       gfx.io.GameDelegate.call("PlaySound",["UIMenuFocus"]);
-      if(event.scrollChanged == true)
+      if(event.scrollChanged == true && event.animated != true)
       {
          this.CategoryList._parent.gotoAndPlay("moveDown");
       }

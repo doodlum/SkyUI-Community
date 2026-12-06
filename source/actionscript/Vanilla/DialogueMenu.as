@@ -226,14 +226,14 @@ class DialogueMenu extends MovieClip
    }
    function playListUpAnim(aEvent)
    {
-      if(aEvent.scrollChanged == true)
+      if(aEvent.scrollChanged == true && aEvent.animated != true)
       {
          aEvent.target._parent.gotoAndPlay("moveUp");
       }
    }
    function playListDownAnim(aEvent)
    {
-      if(aEvent.scrollChanged == true)
+      if(aEvent.scrollChanged == true && aEvent.animated != true)
       {
          aEvent.target._parent.gotoAndPlay("moveDown");
       }
