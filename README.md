@@ -2,95 +2,99 @@
 
 ## Building
 
-### Prerequisites
+Use CMake 4.2+, Java and a CMake generator such as Visual Studio 2026, Ninja or Unix Makefiles.
+The repository includes FFDec. Only the optional 120 FPS patch and the smoke tests require Python 3.
 
-- [CMake 4.2+](https://cmake.org/download/)
-- [Visual Studio 2026](https://visualstudio.microsoft.com/) (or another CMake-supported generator; on Linux, the default make generator is used)
-- [Java](https://www.java.com/en/download/) (required by the bundled ffdec-cli)
-- [Proton](https://github.com/ValveSoftware/Proton) *(Linux only)* — auto-detected from your Steam installation. Skyrim SE must have been launched via Steam at least once to create the Proton prefix.
-- A clean Skyrim Special Edition installation with:
-  - The [Creation Kit](https://store.steampowered.com/app/1946180/Skyrim_Special_Edition_Creation_Kit/) installed and **run at least once** to unpack the base game script sources
-  - The latest [SKSE64](https://skse.silverlock.org/) installed, including its script source files, overwriting the scripts included with the Creation Kit
-  - No other mods or tools overwriting the base game or SKSE script sources
+| Preset | Output | Additional requirements |
+| --- | --- | --- |
+| `swf` | `build/swf/interface/` | None |
+| `debug` | Loose files in `MOD_DEBUG_PATH` (defaults to `dist/`) | Skyrim SE, Creation Kit, SKSE64, submodule |
+| `release` | `build/release/SkyUI_SE.bsa` and `dist/SkyUI_SE-<version>.zip` | Same as Debug, plus BSArch |
 
-### Setup
+On Windows, run `Build.bat`. On Linux, run `./build.sh`. Both helpers accept a preset name
+as their first argument and offer an interactive menu when run without arguments.
 
-Clone the repository with submodules:
+### Working on the interface
 
+Use `Build.bat swf` or `./build.sh swf` to build the interface without installing the game or deploying files.
+Alternatively, run the following from the repository root.
+
+```sh
+cmake --preset swf
+cmake --build --preset swf
 ```
-git clone --recursive https://github.com/doodlum/SkyUI-Community.git
-```
 
-If you already cloned without `--recursive`, initialize the submodules with:
+For faster iteration, build an individual menu with `cmake --build --preset swf --target AS_craftingmenu`.
+Target names use the SWF path without the extension, prefixed with `AS_` and with slashes replaced
+by underscores. The same targets are available in full builds. To limit parallelism, add `--parallel 4`.
 
-```
+Declare menus and their ActionScript files in [source/swfsources.cmake](source/swfsources.cmake).
+Each `add_swf` takes the path relative to `source/swf/` without the XML extension, followed by
+optional flags (`DEBUG_ONLY`, `NO_FPS_PATCH`) and class paths relative to `source/actionscript/`.
+SWFs without classes are generated directly from XML. For other menus, edits to a class reuse
+the compiled XML base and only rerun imports for menus that reference that class.
+
+To enable the 120 FPS patch, configure with `cmake --preset swf -DENABLE_FPS_PATCH=ON`.
+Use `OFF` to disable it again. The patcher writes to the build directory and leaves source XML intact.
+These options also work with the other presets. FFDec uses `-XX:TieredStopAtLevel=1` for faster
+JVM startup. For JVMs without this option, configure with `-DFFDEC_JAVA_OPTIONS=`.
+
+### Full builds
+
+Initialize the Bethesda CMake modules once after cloning.
+
+```sh
 git submodule update --init
 ```
 
-The build system expects Papyrus script sources at the following locations within your Skyrim SE game directory:
+Install the Creation Kit and run it once to unpack the base script sources. Install SKSE64
+with its source files, overwriting Creation Kit versions. Use a clean game installation
+with no other mods overwriting these files.
 
-| Path | Contents |
-|------|----------|
-| `Data/Source/Scripts/` | Base game and Creation Kit script sources (`TESV_Papyrus_Flags.flg`, `Debug.psc`, `Form.psc`, etc.) |
-| `Data/Scripts/Source/` | SKSE64 script sources (`UI.psc`, `StringUtil.psc`, `SKSE.psc`, etc.) |
+| Path under the Skyrim SE installation | Contents |
+| --- | --- |
+| `Papyrus Compiler/PapyrusCompiler.exe` | Creation Kit compiler |
+| `Data/Source/Scripts/` | `TESV_Papyrus_Flags.flg`, `Debug.psc`, `Form.psc`, etc. |
+| `Data/Scripts/Source/` | SKSE64 sources including `UI.psc`, `StringUtil.psc`, `SKSE.psc` |
 
-### Building
+On Linux, install [Proton](https://github.com/ValveSoftware/Proton) and launch Skyrim SE through
+Steam once to create the prefix. CMake downloads AFKPexAnon and, for Release, BSArch when needed.
 
-The easiest way to build is to double-click `Build.bat`. It will automatically detect your Skyrim SE installation via the Steam registry. If auto-detection fails, it will prompt you to enter the path manually.
+The helpers look for Skyrim SE in Steam libraries. Set `SkyrimSE_PATH` to select an installation
+before running a helper or configuring CMake directly. To deploy Debug files to an MO2 mod folder,
+set `MOD_DEBUG_PATH` as well. In Windows Command Prompt, use the following syntax.
 
-You can also set the `SkyrimSE_PATH` environment variable beforehand to skip the prompt:
-
-```
-set SkyrimSE_PATH=C:\Program Files (x86)\Steam\steamapps\common\Skyrim Special Edition
-```
-For convenient debugging, use `MOD_DEBUG_PATH`. `.swf` and `.pex` files will be placed in the specified path. If you only modify the `.swf`, you can test them without exiting the game. Skyrim's interface features "hot reloading." If you are already sitting in the modified menu, open it again to see the changes.
-```
-set MOD_DEBUG_PATH="C:\Users\user\AppData\Local\ModOrganizer\Skyrim Special Edition\mods\SkyUI_Test"
-```
-
-Alternatively, from the command line:
-
-```
-cmake --preset debug
-cmake --build --preset debug
+```bat
+set "SkyrimSE_PATH=C:\Program Files (x86)\Steam\steamapps\common\Skyrim Special Edition"
+set "MOD_DEBUG_PATH=%LOCALAPPDATA%\ModOrganizer\Skyrim Special Edition\mods\SkyUI-dev"
 ```
 
-### Building on Linux
-
-The easiest way to build is to run `./build.sh`. It will automatically detect your Skyrim SE installation from your Steam library. If auto-detection fails, it will prompt you to enter the path manually.
-
-You can also set the `SkyrimSE_PATH` environment variable beforehand to skip the prompt:
+In Bash, export the paths.
 
 ```bash
 export SkyrimSE_PATH="$HOME/.local/share/Steam/steamapps/common/Skyrim Special Edition"
-```
-
-For convenient debugging, use `MOD_DEBUG_PATH`:
-
-```bash
 export MOD_DEBUG_PATH="$HOME/.local/share/ModOrganizer/Skyrim Special Edition/mods/SkyUI-dev"
 ```
 
-Alternatively, from the command line (ensure `SkyrimSE_PATH` is exported first):
+Configure the desired preset once, then rerun the build command after edits.
 
-```bash
+```sh
 cmake --preset debug
 cmake --build --preset debug
-```
 
-### Output
-
-The build produces `build/release/SkyUI_SE-<version>.zip` containing:
-
-- `SkyUI_SE.esp` - Plugin file
-- `SkyUI_SE.bsa` - Archive containing compiled Papyrus scripts and all interface files
-
-For release use the following command lines:
-
-```
 cmake --preset release
 cmake --build --preset release
 ```
+
+Debug deploys the plugin, compiled scripts, interface files and translations. Reopen a modified
+menu in-game to reload its SWF. Release excludes the design-only `gfxfontlib.swf` and packages
+`SkyUI_SE.bsa` and `SkyUI_SE.esp` at the root of the ZIP.
+
+### Build tests
+
+Run `python tests/build_smoke.py` from the repository root. The tests use temporary directories
+under `build/` to check incremental SWF builds, FPS patching, file deployment and ZIP contents.
+They require no Skyrim installation and leave the configured mod folder untouched.
 
 ## Contributing
 
