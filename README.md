@@ -3,8 +3,7 @@
 ## Building
 
 Use CMake 4.2+, Java and a CMake generator such as Visual Studio 2026, Ninja or Unix Makefiles.
-The repository bundles [FFDec CLI 26.6.0 nightly 3776](https://github.com/jindrapetrik/jpexs-decompiler/releases/tag/nightly3776)
-in `tools/FFDec`. Only the optional 120 FPS patch and the smoke tests require Python 3.
+Only the optional 120 FPS patch and the smoke tests require Python 3.
 
 | Preset | Output | Additional requirements |
 | --- | --- | --- |
@@ -14,6 +13,16 @@ in `tools/FFDec`. Only the optional 120 FPS patch and the smoke tests require Py
 
 On Windows, run `Build.bat`. On Linux, run `./build.sh`. Both helpers accept a preset name
 as their first argument and offer an interactive menu when run without arguments.
+
+### FFDec CLI
+
+The first CMake configure downloads [FFDec CLI 26.6.0 nightly 3776](https://github.com/jindrapetrik/jpexs-decompiler/releases/tag/nightly3776)
+and checks its SHA-256 before extraction. All presets reuse `build/tools/FFDec/nightly3776/`
+and can run FFDec offline after that.
+
+For an offline first build, place [the original ZIP](https://github.com/jindrapetrik/jpexs-decompiler/releases/download/nightly3776/ffdec_cli_26.6.0_nightly3776.zip)
+in `build/tools/FFDec/` and keep its filename. Alternatively, pass `-DFFDEC_CLI=/path/to/ffdec-cli`
+to CMake to use an existing launcher and skip the download. Set `-DFFDEC_CLI=` to switch back.
 
 ### Working on the interface
 

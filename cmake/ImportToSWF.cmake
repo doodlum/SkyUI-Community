@@ -1,13 +1,14 @@
-# Use the bundled JAR directly so each short-lived JVM spends less time on JIT.
-# An explicitly configured external FFDec launcher remains supported.
-set(_ffdec_dir "${PROJECT_SOURCE_DIR}/tools/FFDec")
+# Older CMake caches can still point at the launchers formerly tracked by Git.
+set(FFDEC_CLI "" CACHE FILEPATH "External FFDec launcher (empty to download the pinned CLI)")
 set(FFDEC_JAVA_OPTIONS "-XX:TieredStopAtLevel=1" CACHE STRING "JVM options for FFDec (CMake list)")
-if(FFDEC_CLI AND NOT FFDEC_CLI STREQUAL "${_ffdec_dir}/ffdec-cli"
-             AND NOT FFDEC_CLI STREQUAL "${_ffdec_dir}/ffdec-cli.exe")
+if(FFDEC_CLI AND NOT FFDEC_CLI STREQUAL "${PROJECT_SOURCE_DIR}/tools/FFDec/ffdec-cli"
+             AND NOT FFDEC_CLI STREQUAL "${PROJECT_SOURCE_DIR}/tools/FFDec/ffdec-cli.exe")
     set(_ffdec "${FFDEC_CLI}")
     set(_ffdec_files "${FFDEC_CLI}")
 else()
     find_package(Java REQUIRED COMPONENTS Runtime)
+    include(FFDec)
+    prepare_ffdec(_ffdec_dir)
     set(_ffdec_files
         "${_ffdec_dir}/ffdec-cli.jar"
         "${_ffdec_dir}/ffdec.jar"
