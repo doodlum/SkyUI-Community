@@ -1,207 +1,109 @@
 @echo off
-setlocal enabledelayedexpansion
+setlocal EnableExtensions DisableDelayedExpansion
+pushd "%~dp0" || exit /b 1
 
-:: ============================================================================
-:: SkyUI Community -- Build Helper
-::
-:: Usage:
-::   Build.bat          -- choose mode interactively
-::   Build.bat debug    -- compile + deploy to MOD_DEBUG_PATH
-::   Build.bat release  -- full pipeline: compile -> BSA -> ZIP
-::
-:: Environment variables (optional, auto-detected if absent):
-::   SkyrimSE_PATH    -- Skyrim SE install directory
-::   MOD_DEBUG_PATH   -- MO2 mod folder to deploy into (debug only)
-:: ============================================================================
-
-:: ---- Parse argument ---------------------------------------------------------
 set "MODE=%~1"
-if /i "%MODE%"=="debug"   goto :mode_ok
-if /i "%MODE%"=="release" goto :mode_ok
-if "%MODE%"=="" goto :ask_mode
+call :build
+set "RESULT=%ERRORLEVEL%"
+popd
+if "%~1"=="" pause
+exit /b %RESULT%
 
-echo ERROR: Unknown mode "%MODE%". Valid values: debug, release
-exit /b 1
+:build
+if defined MODE goto :check_mode
+echo Select build mode:
+echo   [1] debug    - compile and deploy to a mod folder
+echo   [2] release  - compile and package BSA and ZIP
+echo   [3] swf      - interface only, no deployment
+choice /c 123 /n /m "Enter choice [1/2/3]: "
+if errorlevel 4 exit /b 1
+if errorlevel 3 (set "MODE=swf") else if errorlevel 2 (set "MODE=release") else (set "MODE=debug")
 
-:ask_mode
-echo.
-echo  Select build mode:
-echo    [1] debug    - compile + deploy to MO2 mod folder
-echo    [2] release  - full pipeline: compile -^> BSA -^> ZIP
-echo.
-set /p "MODE_CHOICE=Enter choice [1/2]: "
-if "%MODE_CHOICE%"=="1" ( set "MODE=debug"   & goto :mode_ok )
-if "%MODE_CHOICE%"=="2" ( set "MODE=release" & goto :mode_ok )
-echo ERROR: Invalid choice.
-exit /b 1
+:check_mode
+if /i "%MODE%"=="swf" (
+    set "MODE=swf"
+    goto :configure
+)
+if /i "%MODE%"=="debug" (
+    set "MODE=debug"
+) else if /i "%MODE%"=="release" (
+    set "MODE=release"
+) else (
+    echo Usage: Build.bat [debug^|release^|swf]
+    exit /b 1
+)
 
-:mode_ok
+if exist ".env" call :load_paths
+if not defined SkyrimSE_PATH call :find_game
+if not defined SkyrimSE_PATH set /p "SkyrimSE_PATH=Enter your Skyrim SE installation path: "
+if not defined SkyrimSE_PATH exit /b 1
+set "SkyrimSE_PATH=%SkyrimSE_PATH:"=%"
+if not exist "%SkyrimSE_PATH%\SkyrimSE.exe" (
+    echo ERROR: SkyrimSE.exe not found in "%SkyrimSE_PATH%"
+    exit /b 1
+)
+if "%MODE%"=="release" goto :configure
+if defined MOD_DEBUG_PATH (
+    set "MOD_DEBUG_PATH=%MOD_DEBUG_PATH:"=%"
+    goto :configure
+)
 
-:: ---- Locate Skyrim SE -------------------------------------------------------
-if defined SkyrimSE_PATH goto :found
+:ask_mod_folder
+set /p "MOD_DEBUG_PATH=Mod folder (Enter for dist): "
+if not defined MOD_DEBUG_PATH goto :configure
+set "MOD_DEBUG_PATH=%MOD_DEBUG_PATH:"=%"
+if not exist "%MOD_DEBUG_PATH%\" (
+    echo ERROR: Mod folder "%MOD_DEBUG_PATH%" does not exist.
+    set "MOD_DEBUG_PATH="
+    goto :ask_mod_folder
+)
 
-:: Try to find Skyrim SE via Steam registry
+:configure
+cmake --preset %MODE% || exit /b 1
+cmake --build --preset %MODE% || exit /b 1
+if "%MODE%"=="swf" echo Interface: build\swf\interface\
+if "%MODE%"=="debug" (
+    if defined MOD_DEBUG_PATH (echo Deployed to "%MOD_DEBUG_PATH%") else (echo Deployed to dist\)
+)
+if "%MODE%"=="release" (
+    echo Archive: build\release\SkyUI_SE.bsa
+    echo Package: dist\SkyUI_SE-^<version^>.zip
+)
+exit /b 0
+
+:load_paths
+rem CMake emits UTF-8. Change code page before cmd parses the FOR loop.
+for /f "tokens=2 delims=:" %%C in ('chcp') do set "ORIGINAL_CP=%%C"
+chcp 65001 >nul
+for /f "delims=" %%L in ('cmake -P cmake/BuildPaths.cmake') do set "%%L"
+if defined ORIGINAL_CP chcp %ORIGINAL_CP% >nul
+exit /b 0
+
+:find_game
 for %%R in (
     "HKLM\SOFTWARE\WOW6432Node\Valve\Steam"
     "HKLM\SOFTWARE\Valve\Steam"
 ) do (
-    for /f "tokens=2*" %%A in ('reg query %%R /v InstallPath 2^>nul') do (
-        set "STEAM_PATH=%%B"
-    )
+    for /f "tokens=2,*" %%A in ('reg query %%R /v InstallPath 2^>nul') do set "STEAM_PATH=%%B"
 )
-
-if not defined STEAM_PATH goto :notfound
-
-:: Check default Steam library
+if not defined STEAM_PATH exit /b 0
 set "CANDIDATE=%STEAM_PATH%\steamapps\common\Skyrim Special Edition"
-if exist "%CANDIDATE%\SkyrimSE.exe" (
-    set "SkyrimSE_PATH=%CANDIDATE%"
-    goto :confirm
-)
-
-:: Parse Steam library folders for additional locations
+if exist "%CANDIDATE%\SkyrimSE.exe" goto :confirm
 set "VDF=%STEAM_PATH%\steamapps\libraryfolders.vdf"
-if not exist "%VDF%" goto :notfound
+if not exist "%VDF%" exit /b 0
 
-for /f "usebackq tokens=1,2 delims=	 " %%A in ("%VDF%") do (
-    set "KEY=%%~A"
-    set "VAL=%%~B"
-    if "!KEY!"=="path" (
-        set "CANDIDATE=!VAL:\\\=\!"
-        set "CANDIDATE=!CANDIDATE!\steamapps\common\Skyrim Special Edition"
-        if exist "!CANDIDATE!\SkyrimSE.exe" (
-            set "SkyrimSE_PATH=!CANDIDATE!"
-            goto :confirm
-        )
+rem Keep the whole quoted library path, including spaces.
+for /f "usebackq tokens=1,*" %%A in ("%VDF%") do (
+    if "%%~A"=="path" (
+        set "CANDIDATE=%%~B\steamapps\common\Skyrim Special Edition"
+        if exist "%%~B\steamapps\common\Skyrim Special Edition\SkyrimSE.exe" goto :confirm
     )
 )
-
-goto :notfound
+exit /b 0
 
 :confirm
-set "SkyrimSE_PATH=%SkyrimSE_PATH:\\=\%"
-echo Found Skyrim SE at: %SkyrimSE_PATH%
-echo.
+set "CANDIDATE=%CANDIDATE:\\=\%"
+echo Found Skyrim SE at "%CANDIDATE%"
 set /p "USE_FOUND=Use this path? [Y/n] "
-if /i "%USE_FOUND%"=="n" goto :manual
-goto :found
-
-:notfound
-echo Could not find Skyrim SE automatically.
-echo.
-
-:manual
-set /p "SkyrimSE_PATH=Enter your Skyrim SE installation path: "
-set "SkyrimSE_PATH=%SkyrimSE_PATH:"=%"
-
-if not exist "%SkyrimSE_PATH%\SkyrimSE.exe" (
-    echo.
-    echo ERROR: SkyrimSE.exe not found at: %SkyrimSE_PATH%
-    echo.
-    pause
-    exit /b 1
-)
-
-:found
-echo Using Skyrim SE at: %SkyrimSE_PATH%
-echo.
-
-:: ---- Debug mode: locate MO2 output folder -----------------------------------
-if /i not "%MODE%"=="debug" goto :skip_mo2
-
-if defined MOD_DEBUG_PATH (
-    echo Deploying to: %MOD_DEBUG_PATH%
-    echo.
-    goto :skip_mo2
-)
-
-:: MOD_DEBUG_PATH not set -- ask, but allow empty to use the CMake default.
-:mo2_ask
-echo MOD_DEBUG_PATH is not set.
-echo This is the MO2 mod folder where compiled files will be deployed.
-echo Example: C:\Users\you\AppData\Local\ModOrganizer\Skyrim Special Edition\mods\SkyUI-dev
-echo.
-echo Press Enter to use the default output folder: build\debug\data
-echo.
-set "MO2_INPUT=__DEFAULT__"
-set /p "MO2_INPUT=Enter MO2 mod folder path (or Enter for default): "
-
-:: Detect "no input": sentinel unchanged means user pressed Enter without typing
-if "!MO2_INPUT!"=="__DEFAULT__" set "MO2_INPUT="
-:: Strip surrounding quotes the user may have typed
-if not "!MO2_INPUT!"=="" set "MO2_INPUT=!MO2_INPUT:"=!"
-
-if "!MO2_INPUT!"=="" (
-    :: Empty -- leave MOD_DEBUG_PATH unset; CMake preset falls back to build\debug\data
-    echo Using default: build\debug\data
-) else (
-    :: Sanity check: the drive root must be accessible.
-    :: The mod folder need not exist yet -- MO2 creates it on first activation.
-    :: Catch a wrong path (e.g. the example placeholder) early rather than
-    :: getting a cryptic "failed to create directory" error from CMake.
-    set "MO2_DRIVE=!MO2_INPUT:~0,3!"
-    if not exist "!MO2_DRIVE!" (
-        echo.
-        echo ERROR: Drive "!MO2_INPUT:~0,2!" is not accessible.
-        echo   Path entered: !MO2_INPUT!
-        echo   Make sure the drive letter is correct.
-        echo.
-        goto :mo2_ask
-    )
-    if not exist "!MO2_INPUT!\" (
-        echo.
-        echo ERROR: Folder does not exist:
-        echo   !MO2_INPUT!
-        echo   Create it first in MO2: right-click -^> Create empty mod
-        echo.
-        goto :mo2_ask
-    )
-    set "MOD_DEBUG_PATH=!MO2_INPUT!"
-    echo Deploying to: !MOD_DEBUG_PATH!
-)
-echo.
-
-:skip_mo2
-
-:: ---- Configure --------------------------------------------------------------
-echo === Configuring [%MODE%] ===
-echo.
-cmake --preset %MODE% -Wno-dev
-if errorlevel 1 (
-    echo.
-    echo ERROR: CMake configuration failed.
-    pause
-    exit /b 1
-)
-
-:: ---- Build ------------------------------------------------------------------
-echo.
-echo === Building [%MODE%] ===
-echo.
-cmake --build --preset %MODE%
-if errorlevel 1 (
-    echo.
-    echo ERROR: Build failed. See errors above.
-    pause
-    exit /b 1
-)
-
-:: ---- Done -------------------------------------------------------------------
-echo.
-echo === Done ===
-echo.
-if /i "%MODE%"=="debug" (
-    if defined MOD_DEBUG_PATH (
-        echo Deployed to:
-        echo   !MOD_DEBUG_PATH!
-    ) else (
-        echo Deployed to: build\debug\data
-    )
-)
-if /i "%MODE%"=="release" (
-    echo Release artefacts in: build\release\
-    echo   SkyUI_SE.bsa
-    echo   SkyUI_SE-^<version^>.zip
-)
-echo.
-pause
+if /i not "%USE_FOUND%"=="n" set "SkyrimSE_PATH=%CANDIDATE%"
+exit /b 0

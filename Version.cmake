@@ -4,6 +4,8 @@ set(VER_MINOR 12)
 set(VER_RELEASE_IDX 2026)
 set(VER_SUFFIX "SE")
 
+string(STRIP "${VER_MAJOR}.${VER_MINOR} ${VER_SUFFIX}" PROJECT_VERSION_STRING)
+
 set(VERSION_METADATA_TARGETS
     "CraftingMenu.as"
     "CraftingLists.as"
