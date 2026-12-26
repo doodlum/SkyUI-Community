@@ -41,6 +41,12 @@ case "${MODE,,}" in
         ;;
 esac
 
+if [[ "$MODE" != swf && -f .env ]]; then
+    while IFS= read -r setting; do
+        export "$setting"
+    done < <(cmake -P cmake/BuildPaths.cmake)
+fi
+
 # --- Locate Skyrim SE ---
 
 if [[ "$MODE" != swf && -z "${SkyrimSE_PATH:-}" ]]; then

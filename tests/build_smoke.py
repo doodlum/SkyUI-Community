@@ -1,6 +1,8 @@
 """Exercise the build pipeline in temporary directories, without a game install."""
 
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -19,6 +21,38 @@ class BuildSmoke(unittest.TestCase):
 
     def cmake(self, *args):
         subprocess.run(["cmake", *args], cwd=self.build, check=True)
+
+    def test_build_paths(self):
+        # Use the real helpers and presets with a configuration-only project.
+        (self.build / "cmake").mkdir()
+        for name in ("Build.bat", "build.sh", "CMakePresets.json", "cmake/BuildPaths.cmake"):
+            shutil.copy(ROOT / name, self.build / name)
+        (self.build / "CMakeLists.txt").write_text(
+            'cmake_minimum_required(VERSION 4.2)\n'
+            'project(Paths LANGUAGES NONE)\n'
+            'include(cmake/BuildPaths.cmake)\n'
+            'file(WRITE "${CMAKE_BINARY_DIR}/paths.txt" "${SkyrimSE_PATH}\\n${MOD_DEBUG_PATH}\\n")\n'
+        )
+        game = self.build / "Steam Library" / "Skyrim Special Edition"
+        game.mkdir(parents=True)
+        (game / "SkyrimSE.exe").touch()
+        mod = self.build / "Моды" / "SkyUI = dev"
+        mod.mkdir(parents=True)
+        (self.build / ".env").write_text(
+            f'# [Local paths]\nSkyrimSE_PATH = "{game}"\nMOD_DEBUG_PATH=\'{mod}\'\n'
+            'IGNORED=$(touch unexpected)\n', encoding="utf-8-sig"
+        )
+        env = {k: v for k, v in os.environ.items() if k.lower() not in ("skyrimse_path", "mod_debug_path")}
+        helper = ["cmd", "/d", "/c", "Build.bat", "debug"] if os.name == "nt" else ["bash", "build.sh", "debug"]
+        paths = self.build / "build/debug/paths.txt"
+        for command in (helper, ["cmake", "--preset", "debug"]):
+            for override, expected in (("", mod), (str(self.build), self.build)):
+                with self.subTest(command=command, override=override):
+                    env["MOD_DEBUG_PATH"] = override
+                    subprocess.run(command, cwd=self.build, env=env, stdin=subprocess.DEVNULL, check=True)
+                    actual = paths.read_text(encoding="utf-8").splitlines()
+                    self.assertEqual(actual, [game.as_posix(), expected.as_posix()])
+                    self.assertFalse((self.build / "unexpected").exists())
 
     def test_swf(self):
         def build(patch):

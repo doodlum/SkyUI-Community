@@ -70,21 +70,22 @@ with no other mods overwriting these files.
 On Linux, install [Proton](https://github.com/ValveSoftware/Proton) and launch Skyrim SE through
 Steam once to create the prefix. CMake downloads AFKPexAnon and, for Release, BSArch when needed.
 
-The helpers look for Skyrim SE in Steam libraries. Set `SkyrimSE_PATH` to select an installation
-before running a helper or configuring CMake directly. To deploy Debug files to an MO2 mod folder,
-set `MOD_DEBUG_PATH` as well. In Windows Command Prompt, use the following syntax.
+To save local paths, copy [.env.example](.env.example) to `.env` in the repository root.
+Use absolute paths to Skyrim SE and, optionally, the MO2 mod folder for Debug deployment.
 
-```bat
-set "SkyrimSE_PATH=C:\Program Files (x86)\Steam\steamapps\common\Skyrim Special Edition"
-set "MOD_DEBUG_PATH=%LOCALAPPDATA%\ModOrganizer\Skyrim Special Edition\mods\SkyUI-dev"
+```dotenv
+SkyrimSE_PATH=C:/Program Files (x86)/Steam/steamapps/common/Skyrim Special Edition
+MOD_DEBUG_PATH=D:/Mod Organizer 2/mods/SkyUI-dev
 ```
 
-In Bash, export the paths.
+On Linux, use paths such as `/home/you/.local/share/Steam/steamapps/common/Skyrim Special Edition`.
+Paths may contain spaces and optional surrounding quotes. Enter paths literally, without
+`$HOME`, `~` or `%LOCALAPPDATA%`. Lines starting with `#` are comments.
 
-```bash
-export SkyrimSE_PATH="$HOME/.local/share/Steam/steamapps/common/Skyrim Special Edition"
-export MOD_DEBUG_PATH="$HOME/.local/share/ModOrganizer/Skyrim Special Edition/mods/SkyUI-dev"
-```
+`Build.bat`, `build.sh` and `cmake --preset` prefer nonempty environment variables over `.env`.
+Leave entries blank to keep Steam detection and interactive prompts in the helpers.
+Direct CMake configuration defaults to the standard Steam location and `dist/`.
+The `swf` preset needs neither path.
 
 Configure the desired preset once, then rerun the build command after edits.
 

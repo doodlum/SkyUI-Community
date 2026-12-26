@@ -33,6 +33,7 @@ if /i "%MODE%"=="debug" (
     exit /b 1
 )
 
+if exist ".env" call :load_paths
 if not defined SkyrimSE_PATH call :find_game
 if not defined SkyrimSE_PATH set /p "SkyrimSE_PATH=Enter your Skyrim SE installation path: "
 if not defined SkyrimSE_PATH exit /b 1
@@ -68,6 +69,14 @@ if "%MODE%"=="release" (
     echo Archive: build\release\SkyUI_SE.bsa
     echo Package: dist\SkyUI_SE-^<version^>.zip
 )
+exit /b 0
+
+:load_paths
+rem CMake emits UTF-8. Change code page before cmd parses the FOR loop.
+for /f "tokens=2 delims=:" %%C in ('chcp') do set "ORIGINAL_CP=%%C"
+chcp 65001 >nul
+for /f "delims=" %%L in ('cmake -P cmake/BuildPaths.cmake') do set "%%L"
+if defined ORIGINAL_CP chcp %ORIGINAL_CP% >nul
 exit /b 0
 
 :find_game

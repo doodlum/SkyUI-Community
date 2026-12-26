@@ -36,6 +36,7 @@ if(NOT EXISTS "${PROJECT_SOURCE_DIR}/external/BethesdaCMakeModules/Modules/Papyr
     message(FATAL_ERROR "Missing BethesdaCMakeModules. Run git submodule update --init.")
 endif()
 
+include(BuildPaths)
 if(NOT SkyrimSE_PATH)
     if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
         set(steam "$ENV{HOME}/.local/share/Steam")
