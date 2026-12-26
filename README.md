@@ -3,7 +3,8 @@
 ## Building
 
 Use CMake 4.2+, Java and a CMake generator such as Visual Studio 2026, Ninja or Unix Makefiles.
-The repository includes FFDec. Only the optional 120 FPS patch and the smoke tests require Python 3.
+The repository bundles [FFDec CLI 26.6.0 nightly 3776](https://github.com/jindrapetrik/jpexs-decompiler/releases/tag/nightly3776)
+in `tools/FFDec`. Only the optional 120 FPS patch and the smoke tests require Python 3.
 
 | Preset | Output | Additional requirements |
 | --- | --- | --- |
