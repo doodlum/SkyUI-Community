@@ -1,8 +1,8 @@
 # All presets share one copy. Only a verified, fully extracted package is reusable.
 function(prepare_ffdec result)
-    set(tag "nightly3776")
-    set(package "ffdec_cli_26.6.0_${tag}.zip")
-    set(sha256 "a3f4b7585b9a2952b62b1fdf3f7635e1f612e7e6b74e682ecbd9d411d3e16180")
+    set(tag "version26.7.0")
+    set(package "ffdec_cli_26.7.0.zip")
+    set(sha256 "f9ae9be3a88d821b18ba26eec6c552ddd1e6fbb7943b9af833379d1bcbdebc20")
     set(url "https://github.com/jindrapetrik/jpexs-decompiler/releases/download/${tag}/${package}")
     set(cache "${PROJECT_SOURCE_DIR}/build/tools/FFDec")
     set(dir "${cache}/${tag}")
