@@ -29411,7 +29411,7 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
       </names>
     </item>
     <item type="DefineShape3Tag" forceWriteAsLong="true" shapeId="292">
-      <shapeBounds type="RECT" Xmax="6545" Xmin="0" Ymax="16693" Ymin="0" nbits="16"/>
+      <shapeBounds type="RECT" Xmax="6545" Xmin="0" Ymax="16693" Ymin="-8000" nbits="16"/>
       <shapes type="SHAPEWITHSTYLE" numFillBits="2" numLineBits="0">
         <fillStyles type="FILLSTYLEARRAY">
           <fillStyles>
@@ -29428,8 +29428,8 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
           <lineStyles2/>
         </lineStyles>
         <shapeRecords>
-          <item type="StyleChangeRecord" fillStyle0="0" fillStyle1="1" lineStyle="0" moveBits="14" moveDeltaX="6545" moveDeltaY="15" numFillBits="0" numLineBits="0" stateFillStyle0="false" stateFillStyle1="true" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="6855" generalLineFlag="false" numBits="12" vertLineFlag="true"/>
+          <item type="StyleChangeRecord" fillStyle0="0" fillStyle1="1" lineStyle="0" moveBits="14" moveDeltaX="6545" moveDeltaY="-7985" numFillBits="0" numLineBits="0" stateFillStyle0="false" stateFillStyle1="true" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="14855" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="540" generalLineFlag="false" numBits="9" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="7028" generalLineFlag="false" numBits="12" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="980" generalLineFlag="false" numBits="9" vertLineFlag="true"/>
@@ -29437,14 +29437,14 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
           <item type="StraightEdgeRecord" deltaX="-6545" deltaY="0" generalLineFlag="false" numBits="12" vertLineFlag="false"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-9283" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-540" generalLineFlag="false" numBits="9" vertLineFlag="true"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="-6855" generalLineFlag="false" numBits="12" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="-14855" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-14" generalLineFlag="false" numBits="3" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="194" deltaY="0" generalLineFlag="false" numBits="7" vertLineFlag="false"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-1" generalLineFlag="false" numBits="0" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="6351" deltaY="0" generalLineFlag="false" numBits="12" vertLineFlag="false"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="15" generalLineFlag="false" numBits="3" vertLineFlag="true"/>
-          <item type="StyleChangeRecord" fillStyle0="2" fillStyle1="0" lineStyle="0" moveBits="8" moveDeltaX="61" moveDeltaY="74" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="false" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="6796" generalLineFlag="false" numBits="12" vertLineFlag="true"/>
+          <item type="StyleChangeRecord" fillStyle0="2" fillStyle1="0" lineStyle="0" moveBits="14" moveDeltaX="61" moveDeltaY="-7926" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="false" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="14796" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="540" generalLineFlag="false" numBits="9" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="2592" generalLineFlag="false" numBits="11" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="71" generalLineFlag="false" numBits="6" vertLineFlag="true"/>
@@ -29454,7 +29454,7 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-71" generalLineFlag="false" numBits="6" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-2592" generalLineFlag="false" numBits="11" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-540" generalLineFlag="false" numBits="9" vertLineFlag="true"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="-6796" generalLineFlag="false" numBits="12" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="-14796" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="-41" deltaY="0" generalLineFlag="false" numBits="5" vertLineFlag="false"/>
           <item type="StyleChangeRecord" fillStyle0="1" fillStyle1="0" lineStyle="0" moveBits="14" moveDeltaX="705" moveDeltaY="5780" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="true" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-3099" generalLineFlag="false" numBits="11" vertLineFlag="true"/>
@@ -29474,10 +29474,10 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-41" generalLineFlag="false" numBits="5" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="-5491" deltaY="0" generalLineFlag="false" numBits="12" vertLineFlag="false"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="41" generalLineFlag="false" numBits="5" vertLineFlag="true"/>
-          <item type="StyleChangeRecord" fillStyle0="1" fillStyle1="2" lineStyle="0" moveBits="14" moveDeltaX="6484" moveDeltaY="90" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="true" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="16462" generalLineFlag="false" numBits="14" vertLineFlag="true"/>
+          <item type="StyleChangeRecord" fillStyle0="1" fillStyle1="2" lineStyle="0" moveBits="14" moveDeltaX="6484" moveDeltaY="-7910" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="true" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="24462" generalLineFlag="false" numBits="14" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="-41" deltaY="0" generalLineFlag="false" numBits="5" vertLineFlag="false"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="-16462" generalLineFlag="false" numBits="14" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="-24462" generalLineFlag="false" numBits="14" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="41" deltaY="0" generalLineFlag="false" numBits="5" vertLineFlag="false"/>
           <item type="EndShapeRecord" endOfShape="0"/>
         </shapeRecords>
@@ -31730,7 +31730,7 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
       </subTags>
     </item>
     <item type="DefineShape3Tag" forceWriteAsLong="true" shapeId="350">
-      <shapeBounds type="RECT" Xmax="6785" Xmin="0" Ymax="16693" Ymin="0" nbits="16"/>
+      <shapeBounds type="RECT" Xmax="6785" Xmin="0" Ymax="16693" Ymin="-8000" nbits="16"/>
       <shapes type="SHAPEWITHSTYLE" numFillBits="2" numLineBits="0">
         <fillStyles type="FILLSTYLEARRAY">
           <fillStyles>
@@ -31747,9 +31747,9 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
           <lineStyles2/>
         </lineStyles>
         <shapeRecords>
-          <item type="StyleChangeRecord" fillStyle0="1" fillStyle1="0" lineStyle="0" moveBits="14" moveDeltaX="6721" moveDeltaY="90" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="false" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="StyleChangeRecord" fillStyle0="1" fillStyle1="0" lineStyle="0" moveBits="14" moveDeltaX="6721" moveDeltaY="-7910" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="false" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
           <item type="StraightEdgeRecord" deltaX="3" deltaY="0" generalLineFlag="false" numBits="1" vertLineFlag="false"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="16462" generalLineFlag="false" numBits="14" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="24462" generalLineFlag="false" numBits="14" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="-3" deltaY="0" generalLineFlag="false" numBits="1" vertLineFlag="false"/>
           <item type="StyleChangeRecord" fillStyle0="0" fillStyle1="2" lineStyle="0" moveBits="0" moveDeltaX="0" moveDeltaY="0" numFillBits="0" numLineBits="0" stateFillStyle0="false" stateFillStyle1="true" stateLineStyle="false" stateMoveTo="false" stateNewStyles="false"/>
           <item type="StraightEdgeRecord" deltaX="-41" deltaY="0" generalLineFlag="false" numBits="5" vertLineFlag="false"/>
@@ -31760,11 +31760,11 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-115" generalLineFlag="false" numBits="6" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-1204" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-305" generalLineFlag="false" numBits="8" vertLineFlag="true"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="-1879" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="-9879" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="3" deltaY="0" generalLineFlag="false" numBits="1" vertLineFlag="false"/>
           <item type="StraightEdgeRecord" deltaX="38" deltaY="0" generalLineFlag="false" numBits="5" vertLineFlag="false"/>
           <item type="StyleChangeRecord" fillStyle0="0" fillStyle1="0" lineStyle="0" moveBits="0" moveDeltaX="0" moveDeltaY="0" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="false" stateLineStyle="false" stateMoveTo="false" stateNewStyles="false"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="1879" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="9879" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="305" generalLineFlag="false" numBits="8" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="96" generalLineFlag="false" numBits="6" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="1108" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
@@ -31800,11 +31800,11 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-1108" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-96" generalLineFlag="false" numBits="6" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-305" generalLineFlag="false" numBits="8" vertLineFlag="true"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="-1969" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="-9969" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="6785" deltaY="0" generalLineFlag="false" numBits="12" vertLineFlag="false"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="1969" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
-          <item type="StyleChangeRecord" fillStyle0="2" fillStyle1="0" lineStyle="0" moveBits="8" moveDeltaX="61" moveDeltaY="90" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="false" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="1879" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="9969" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
+          <item type="StyleChangeRecord" fillStyle0="2" fillStyle1="0" lineStyle="0" moveBits="14" moveDeltaX="61" moveDeltaY="-7910" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="false" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="9879" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="305" generalLineFlag="false" numBits="8" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="1204" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="115" generalLineFlag="false" numBits="6" vertLineFlag="true"/>
@@ -31821,7 +31821,7 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-1108" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-96" generalLineFlag="false" numBits="6" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-305" generalLineFlag="false" numBits="8" vertLineFlag="true"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="-1879" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="-9879" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="-41" deltaY="0" generalLineFlag="false" numBits="5" vertLineFlag="false"/>
           <item type="StyleChangeRecord" fillStyle0="0" fillStyle1="0" lineStyle="0" moveBits="14" moveDeltaX="650" moveDeltaY="7201" numFillBits="0" numLineBits="0" stateFillStyle0="false" stateFillStyle1="false" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
           <item type="StraightEdgeRecord" deltaX="1693" deltaY="0" generalLineFlag="false" numBits="10" vertLineFlag="false"/>
@@ -32137,7 +32137,7 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
       </subTags>
     </item>
     <item type="DefineShape3Tag" forceWriteAsLong="true" shapeId="361">
-      <shapeBounds type="RECT" Xmax="4785" Xmin="0" Ymax="16693" Ymin="0" nbits="16"/>
+      <shapeBounds type="RECT" Xmax="4785" Xmin="0" Ymax="16693" Ymin="-8000" nbits="16"/>
       <shapes type="SHAPEWITHSTYLE" numFillBits="2" numLineBits="0">
         <fillStyles type="FILLSTYLEARRAY">
           <fillStyles>
@@ -32154,13 +32154,13 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
           <lineStyles2/>
         </lineStyles>
         <shapeRecords>
-          <item type="StyleChangeRecord" fillStyle0="2" fillStyle1="1" lineStyle="0" moveBits="14" moveDeltaX="4724" moveDeltaY="90" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="true" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="16462" generalLineFlag="false" numBits="14" vertLineFlag="true"/>
+          <item type="StyleChangeRecord" fillStyle0="2" fillStyle1="1" lineStyle="0" moveBits="14" moveDeltaX="4724" moveDeltaY="-7910" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="true" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="24462" generalLineFlag="false" numBits="14" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="-41" deltaY="0" generalLineFlag="false" numBits="5" vertLineFlag="false"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="-16462" generalLineFlag="false" numBits="14" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="-24462" generalLineFlag="false" numBits="14" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="41" deltaY="0" generalLineFlag="false" numBits="5" vertLineFlag="false"/>
-          <item type="StyleChangeRecord" fillStyle0="0" fillStyle1="2" lineStyle="0" moveBits="14" moveDeltaX="4785" moveDeltaY="0" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="true" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="1969" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
+          <item type="StyleChangeRecord" fillStyle0="0" fillStyle1="2" lineStyle="0" moveBits="14" moveDeltaX="4785" moveDeltaY="-8000" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="true" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="9969" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="305" generalLineFlag="false" numBits="8" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="96" generalLineFlag="false" numBits="6" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="1223" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
@@ -32185,15 +32185,15 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-1108" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-96" generalLineFlag="false" numBits="6" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-305" generalLineFlag="false" numBits="8" vertLineFlag="true"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="-1969" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="-9969" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="1875" deltaY="0" generalLineFlag="false" numBits="10" vertLineFlag="false"/>
           <item type="StraightEdgeRecord" deltaX="110" deltaY="0" generalLineFlag="false" numBits="6" vertLineFlag="false"/>
           <item type="StraightEdgeRecord" deltaX="936" deltaY="0" generalLineFlag="false" numBits="9" vertLineFlag="false"/>
           <item type="StraightEdgeRecord" deltaX="212" deltaY="0" generalLineFlag="false" numBits="7" vertLineFlag="false"/>
           <item type="StraightEdgeRecord" deltaX="1046" deltaY="0" generalLineFlag="false" numBits="10" vertLineFlag="false"/>
           <item type="StraightEdgeRecord" deltaX="606" deltaY="0" generalLineFlag="false" numBits="9" vertLineFlag="false"/>
-          <item type="StyleChangeRecord" fillStyle0="1" fillStyle1="0" lineStyle="0" moveBits="8" moveDeltaX="61" moveDeltaY="90" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="false" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="1879" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
+          <item type="StyleChangeRecord" fillStyle0="1" fillStyle1="0" lineStyle="0" moveBits="14" moveDeltaX="61" moveDeltaY="-7910" numFillBits="0" numLineBits="0" stateFillStyle0="true" stateFillStyle1="false" stateLineStyle="false" stateMoveTo="true" stateNewStyles="false"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="9879" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="305" generalLineFlag="false" numBits="8" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="1204" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="115" generalLineFlag="false" numBits="6" vertLineFlag="true"/>
@@ -32210,7 +32210,7 @@ Make sure you use compatible reader/writer based on _xmlExportMajor/_xmlExportMi
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-1108" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-96" generalLineFlag="false" numBits="6" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="0" deltaY="-305" generalLineFlag="false" numBits="8" vertLineFlag="true"/>
-          <item type="StraightEdgeRecord" deltaX="0" deltaY="-1879" generalLineFlag="false" numBits="10" vertLineFlag="true"/>
+          <item type="StraightEdgeRecord" deltaX="0" deltaY="-9879" generalLineFlag="false" numBits="13" vertLineFlag="true"/>
           <item type="StraightEdgeRecord" deltaX="-41" deltaY="0" generalLineFlag="false" numBits="5" vertLineFlag="false"/>
           <item type="EndShapeRecord" endOfShape="0"/>
         </shapeRecords>

@@ -305,6 +305,22 @@ class CraftingLists extends MovieClip
       this.CategoriesList.selectedIndex = 0;
       this.CategoriesList.InvalidateData();
    }
+   // Alchemy only: the effects list and the divider beside it end where the item list does.
+   function updateEffectsListHeight()
+   {
+      if(this._subtypeName != "Alchemy")
+      {
+         return;
+      }
+      var list = this.CategoriesList;
+      var height = this.itemList._y + this.itemList.listHeight - list._y;
+      list.scrollDownButton._y += height - list.background._height;
+      list.listHeight = height - list.topBorder - list.bottomBorder;
+      list._maxListIndex = Math.floor(list.listHeight / list.entryHeight);
+      // Setting listHeight leaves the borders out of the background
+      list.background._height = height;
+      this.itemList.divider._height = this.itemList.listHeight - this.itemList.divider._y;
+   }
    function InvalidateListData()
    {
       this.itemList.InvalidateData();
