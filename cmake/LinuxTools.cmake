@@ -186,28 +186,20 @@ file(MAKE_DIRECTORY "${_LINUX_TOOLS_DIR}")
 # bsarch.exe — BSA packer
 # ---------------------------------------------------------------------------
 
-set(_BSARCH_EXE "${CMAKE_BINARY_DIR}/tools/bsarch.exe")
-
-if(NOT EXISTS "${_BSARCH_EXE}")
-    message(STATUS "[Linux] Downloading bsarch.exe ...")
-    file(DOWNLOAD
-        "https://github.com/TES5Edit/TES5Edit/raw/b3235062f275a7d4a94162af910923ba79f0e77a/Tools/BSArchive/bsarch.exe"
-        "${_BSARCH_EXE}"
-        EXPECTED_HASH SHA3_224=87e25b2c8b6c90c00d3a2141ec2130a97daa184aff5f2d3d6595c872
-        STATUS _BSARCH_STATUS
-    )
-    list(GET _BSARCH_STATUS 0 _BSARCH_ERR)
-    if(_BSARCH_ERR)
-        list(GET _BSARCH_STATUS 1 _BSARCH_MSG)
-        message(FATAL_ERROR "[LinuxTools] Failed to download bsarch.exe: ${_BSARCH_MSG}")
+if(NOT IS_DEBUG_BUILD)
+    set(_BSARCH_EXE "${CMAKE_BINARY_DIR}/tools/bsarch.exe")
+    if(NOT EXISTS "${_BSARCH_EXE}")
+        file(DOWNLOAD
+            "https://github.com/TES5Edit/TES5Edit/raw/b3235062f275a7d4a94162af910923ba79f0e77a/Tools/BSArchive/bsarch.exe"
+            "${_BSARCH_EXE}"
+            EXPECTED_HASH SHA3_224=87e25b2c8b6c90c00d3a2141ec2130a97daa184aff5f2d3d6595c872
+        )
     endif()
+    set(_BSARCH_WRAPPER "${_LINUX_TOOLS_DIR}/bsarch")
+    _linux_make_proton_wrapper("${_BSARCH_WRAPPER}" "${_BSARCH_EXE}")
+    set(BSARCH_COMMAND "${_BSARCH_WRAPPER}" CACHE FILEPATH "bsarch Proton wrapper" FORCE)
+    message(STATUS "[Linux] bsarch wrapper   : ${_BSARCH_WRAPPER}")
 endif()
-
-set(_BSARCH_WRAPPER "${_LINUX_TOOLS_DIR}/bsarch")
-_linux_make_proton_wrapper("${_BSARCH_WRAPPER}" "${_BSARCH_EXE}")
-
-set(BSARCH_COMMAND "${_BSARCH_WRAPPER}" CACHE FILEPATH "bsarch Proton wrapper" FORCE)
-message(STATUS "[Linux] bsarch wrapper   : ${_BSARCH_WRAPPER}")
 
 # ---------------------------------------------------------------------------
 # PapyrusCompiler.exe — Papyrus compiler (bundled with Skyrim SE)

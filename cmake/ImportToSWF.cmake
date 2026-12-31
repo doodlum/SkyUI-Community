@@ -1,274 +1,130 @@
-#[=======================================================================[.rst:
-ImportToSWF
------------
-
-Generic ActionScript injection into SWF files using isolated staging.
-
-Usage
-^^^^^
-
-Step 1: Before the SWF loop, call once to initialize state:
-
-  AS_GlobalAssemble_Init(
-      AS_SOURCE_DIR <path>
-  )
-
-Step 2: Inside the SWF loop, call per SWF to define an injection target:
-
-  Add_AS(
-      TARGET_NAME <name>
-      SWF_REL     <relative/path.swf>
-      SWF_INPUT   <absolute/path/to/base.swf>
-      SWF_OUTPUT  <absolute/path/to/output.swf>
-      SOURCES     <file> [...]
-      [FRAME_SOURCES <file> [...]]
-  )
-
-Step 3: After the loop, call once (compatibility stub):
-
-  AS_GlobalAssemble_Finalize()
-
-#]=======================================================================]
-
-# ---------------------------------------------------------------------------
-# Module Mode (Included in CMakeLists.txt)
-# ---------------------------------------------------------------------------
-if(NOT CMAKE_SCRIPT_MODE_FILE)
-
-    # Path to this script for build-time execution via cmake -P
-    set(_AS_IMPORT_MODULE_SCRIPT "${CMAKE_CURRENT_LIST_FILE}" CACHE INTERNAL "")
-
-    # Define properties only during configuration
-    define_property(GLOBAL PROPERTY _AS_SOURCE_DIR)
-
-    # ---------------------------------------------------------------------------
-    # AS_GlobalAssemble_Init
-    # ---------------------------------------------------------------------------
-    function(AS_GlobalAssemble_Init)
-        cmake_parse_arguments(ARG "" "AS_SOURCE_DIR" "" ${ARGN})
-
-        if(NOT ARG_AS_SOURCE_DIR)
-            message(FATAL_ERROR "AS_GlobalAssemble_Init: AS_SOURCE_DIR is required.")
-        endif()
-
-        set_property(GLOBAL PROPERTY _AS_SOURCE_DIR "${ARG_AS_SOURCE_DIR}")
-    endfunction()
-
-    # ---------------------------------------------------------------------------
-    # Add_AS
-    # ---------------------------------------------------------------------------
-    function(Add_AS)
-        cmake_parse_arguments(ARG
-            ""
-            "TARGET_NAME;SWF_REL;SWF_INPUT;SWF_OUTPUT"
-            "SOURCES;FRAME_SOURCES"
-            ${ARGN}
-        )
-
-        # Validation
-        foreach(_VAR TARGET_NAME SWF_REL SWF_INPUT SWF_OUTPUT)
-            if(NOT ARG_${_VAR})
-                message(FATAL_ERROR "Add_AS: ${_VAR} is required.")
-            endif()
-        endforeach()
-
-        if(NOT FFDEC_CLI)
-            message(FATAL_ERROR "Add_AS: FFDEC_CLI is not set.")
-        endif()
-
-        get_property(_AS_SOURCE_DIR GLOBAL PROPERTY _AS_SOURCE_DIR)
-
-        # Define isolated staging directory and helper list files
-        set(_TARGET_STAGING "${CMAKE_CURRENT_BINARY_DIR}/_staging/${ARG_TARGET_NAME}")
-        set(_SOURCES_LIST_FILE "${_TARGET_STAGING}_sources.txt")
-        set(_FRAME_SOURCES_LIST_FILE "${_TARGET_STAGING}_frame_sources.txt")
-
-        # Resolve absolute paths for all sources
-        set(_REAL_SOURCES "")
-        foreach(_SRC ${ARG_SOURCES})
-            if(NOT IS_ABSOLUTE "${_SRC}")
-                set(_SRC "${_AS_SOURCE_DIR}/${_SRC}")
-            endif()
-            list(APPEND _REAL_SOURCES "${_SRC}")
-        endforeach()
-
-        set(_REAL_FRAME_SOURCES "")
-        foreach(_SRC ${ARG_FRAME_SOURCES})
-            if(NOT IS_ABSOLUTE "${_SRC}")
-                set(_SRC "${_AS_SOURCE_DIR}/${_SRC}")
-            endif()
-            list(APPEND _REAL_FRAME_SOURCES "${_SRC}")
-        endforeach()
-
-        # Generate source lists only if they changed (prevents global rebuilds)
-        string(REPLACE ";" "\n" _SOURCES_CONTENT "${_REAL_SOURCES}")
-        file(GENERATE OUTPUT "${_SOURCES_LIST_FILE}" CONTENT "${_SOURCES_CONTENT}\n")
-
-        string(REPLACE ";" "\n" _FRAME_SOURCES_CONTENT "${_REAL_FRAME_SOURCES}")
-        file(GENERATE OUTPUT "${_FRAME_SOURCES_LIST_FILE}" CONTENT "${_FRAME_SOURCES_CONTENT}\n")
-
-        # The actual build command
-        add_custom_command(
-            OUTPUT "${ARG_SWF_OUTPUT}"
-            
-            # 1. Prepare Staging: Wipes the folder and copies current files (Silent)
-            COMMAND "${CMAKE_COMMAND}"
-                "-DSTAGING_DIR=${_TARGET_STAGING}"
-                "-DSOURCES_FILE=${_SOURCES_LIST_FILE}"
-                "-DFRAME_SOURCES_FILE=${_FRAME_SOURCES_LIST_FILE}"
-                "-DAS_SOURCE_DIR=${_AS_SOURCE_DIR}"
-                "-DSKYUI_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}"
-                "-DSKYUI_VERSION_MINOR=${PROJECT_VERSION_MINOR}"
-                "-DSKYUI_RELEASE_IDX=${PROJECT_RELEASE_IDX}"
-                "-DSKYUI_VERSION_STRING=${PROJECT_VERSION_STRING}"
-                "-DVERSION_METADATA_TARGETS=${VERSION_METADATA_TARGETS}"
-                -P "${_AS_IMPORT_MODULE_SCRIPT}"
-
-            # 2. Copy Base SWF
-            COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${ARG_SWF_INPUT}" "${ARG_SWF_OUTPUT}"
-            
-            # 3. Inject ActionScript via FFDec
-            COMMAND "${CMAKE_COMMAND}" -E echo "[Build] ffdec -importScript ${ARG_SWF_REL}"
-            COMMAND "${FFDEC_CLI}"
-                -config autoDeobfuscate=false,decompile=false
-                -onerror abort
-                -importScript "${ARG_SWF_OUTPUT}" "${ARG_SWF_OUTPUT}" "${_TARGET_STAGING}"
-            
-            DEPENDS
-                "${ARG_SWF_INPUT}"
-                ${_REAL_SOURCES}
-                ${_REAL_FRAME_SOURCES}
-                "${_SOURCES_LIST_FILE}"
-            VERBATIM
-        )
-
-        add_custom_target("${ARG_TARGET_NAME}"
-            DEPENDS "${ARG_SWF_OUTPUT}"
-            SOURCES ${_REAL_SOURCES} ${_REAL_FRAME_SOURCES}
-        )
-
-        set("${ARG_TARGET_NAME}_OUTPUT" "${ARG_SWF_OUTPUT}" PARENT_SCOPE)
-    endfunction()
-
-    # ---------------------------------------------------------------------------
-    # AS_GlobalAssemble_Finalize (Compatibility Stub)
-    # ---------------------------------------------------------------------------
-    function(AS_GlobalAssemble_Finalize)
-        # No longer needed for isolated staging, but kept for API compatibility.
-    endfunction()
-
-# ---------------------------------------------------------------------------
-# Script Mode (Executed during build via cmake -P)
-# ---------------------------------------------------------------------------
+# Older CMake caches can still point at the launchers formerly tracked by Git.
+set(FFDEC_CLI "" CACHE FILEPATH "External FFDec launcher (empty to download the pinned CLI)")
+set(FFDEC_JAVA_OPTIONS "-XX:TieredStopAtLevel=1" CACHE STRING "JVM options for FFDec (CMake list)")
+if(FFDEC_CLI AND NOT FFDEC_CLI STREQUAL "${PROJECT_SOURCE_DIR}/tools/FFDec/ffdec-cli"
+             AND NOT FFDEC_CLI STREQUAL "${PROJECT_SOURCE_DIR}/tools/FFDec/ffdec-cli.exe")
+    set(_ffdec "${FFDEC_CLI}")
+    set(_ffdec_files "${FFDEC_CLI}")
 else()
-
-    # Clean the isolated directory to remove any files that were commented out/deleted
-    file(REMOVE_RECURSE "${STAGING_DIR}")
-    file(MAKE_DIRECTORY "${STAGING_DIR}/__Packages")
-
-    # Process regular ActionScript classes
-    if(EXISTS "${SOURCES_FILE}")
-        file(STRINGS "${SOURCES_FILE}" SOURCES)
-        foreach(SRC ${SOURCES})
-            if(NOT SRC OR NOT EXISTS "${SRC}")
-                continue()
-            endif()
-
-            # Calculate classpath (strips the first folder like 'Common/' or 'Vanilla/')
-            file(RELATIVE_PATH REL "${AS_SOURCE_DIR}" "${SRC}")
-            string(FIND "${REL}" "/" SLASH_POS)
-            if(SLASH_POS EQUAL -1)
-                continue()
-            endif()
-            math(EXPR AFTER "${SLASH_POS} + 1")
-            string(SUBSTRING "${REL}" ${AFTER} -1 CLASSPATH)
-
-            set(DST "${STAGING_DIR}/__Packages/${CLASSPATH}")
-            get_filename_component(DST_DIR "${DST}" DIRECTORY)
-            file(MAKE_DIRECTORY "${DST_DIR}")
-
-            list(FIND VERSION_METADATA_TARGETS "${CLASSPATH}" _TARGET_INDEX)
-
-            if(_TARGET_INDEX GREATER -1)
-                file(READ "${SRC}" _CONTENT)
-
-                set(_INJECTION "\n    static var SKYUI_RELEASE_IDX = ${SKYUI_RELEASE_IDX};")
-                string(APPEND _INJECTION "\n    static var SKYUI_VERSION_MAJOR = ${SKYUI_VERSION_MAJOR};")
-                string(APPEND _INJECTION "\n    static var SKYUI_VERSION_MINOR = ${SKYUI_VERSION_MINOR};")
-                string(APPEND _INJECTION "\n    static var SKYUI_VERSION_STRING = \"${SKYUI_VERSION_STRING}\";\n")
-
-                if(_CONTENT MATCHES "class[ \t\r\n]+[^\{]+\\{")
-                    string(REGEX REPLACE "(class[ \t\r\n]+[^\{]+\\{)" "\\1${_INJECTION}" _MODIFIED_CONTENT "${_CONTENT}")
-                    file(WRITE "${DST}" "${_MODIFIED_CONTENT}")
-                else()
-                    message(FATAL_ERROR "ImportToSWF: Failed to match class declaration in '${SRC}' (DEST: '${DST}', CLASSPATH: '${CLASSPATH}', TARGET_INDEX: '${_TARGET_INDEX}'). Fix the class declaration or file formatting.")
-                endif()
-            else()
-                file(COPY_FILE "${SRC}" "${DST}" ONLY_IF_DIFFERENT)
-            endif()
-        endforeach()
+    find_package(Java REQUIRED COMPONENTS Runtime)
+    include(FFDec)
+    prepare_ffdec(_ffdec_dir)
+    set(_ffdec_files
+        "${_ffdec_dir}/ffdec-cli.jar"
+        "${_ffdec_dir}/ffdec.jar"
+        "${_ffdec_dir}/lib/ffdec_lib.jar"
+    )
+    set(_ffdec "${Java_JAVA_EXECUTABLE}" ${FFDEC_JAVA_OPTIONS} -jar "${_ffdec_dir}/ffdec-cli.jar")
+endif()
+foreach(_tool IN LISTS _ffdec_files)
+    if(NOT EXISTS "${_tool}")
+        message(FATAL_ERROR "Missing FFDec dependency: ${_tool}")
     endif()
+endforeach()
 
-    # Process Frame sources (placed in the root of the import directory)
-    if(DEFINED FRAME_SOURCES_FILE AND EXISTS "${FRAME_SOURCES_FILE}")
-        file(STRINGS "${FRAME_SOURCES_FILE}" FRAME_SOURCES)
-        foreach(SRC ${FRAME_SOURCES})
-            if(SRC AND EXISTS "${SRC}")
-                get_filename_component(FNAME "${SRC}" NAME)
-                set(DST "${STAGING_DIR}/${FNAME}")
-                
-                file(READ "${SRC}" _CONTENT)
-                if(DEFINED SKYUI_VERSION_MAJOR)
-                    string(REGEX REPLACE "static var SKYUI_VERSION_MAJOR = [0-9]+;" "static var SKYUI_VERSION_MAJOR = ${SKYUI_VERSION_MAJOR};" _CONTENT "${_CONTENT}")
-                    string(REGEX REPLACE "static var SKYUI_VERSION_MINOR = [0-9]+;" "static var SKYUI_VERSION_MINOR = ${SKYUI_VERSION_MINOR};" _CONTENT "${_CONTENT}")
-                endif()
-                file(WRITE "${DST}" "${_CONTENT}")
-            endif()
-        endforeach()
-    endif()
+if(ENABLE_FPS_PATCH)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
 endif()
 
-# ===========================================================================
-# REFERENCE: Previous Global Staging Implementation (Sync-based)
-# ===========================================================================
-# function(AS_GlobalAssemble_Finalize_OLD)
-#     get_property(_AS_SOURCE_DIR     GLOBAL PROPERTY _AS_SOURCE_DIR)
-#     get_property(_GLOBAL_STAGING    GLOBAL PROPERTY _AS_GLOBAL_STAGING)
-#     get_property(_ALL_SOURCES       GLOBAL PROPERTY _AS_ALL_SOURCES)
-#     get_property(_ALL_FRAME_SOURCES GLOBAL PROPERTY _AS_ALL_FRAME_SOURCES)
-#
-#     list(REMOVE_DUPLICATES _ALL_SOURCES)
-#     
-#     set(_EXPECTED_STAGING_FILES "")
-#
-#     foreach(SRC IN LISTS _ALL_SOURCES)
-#         file(RELATIVE_PATH REL "${_AS_SOURCE_DIR}" "${SRC}")
-#         string(FIND "${REL}" "/" SLASH_POS)
-#         if(SLASH_POS EQUAL -1)
-#             continue()
-#         endif()
-#         math(EXPR AFTER "${SLASH_POS} + 1")
-#         string(SUBSTRING "${REL}" ${AFTER} -1 CLASSPATH)
-#         set(DST "${_GLOBAL_STAGING}/__Packages/${CLASSPATH}")
-#         list(APPEND _EXPECTED_STAGING_FILES "${DST}")
-#         
-#         add_custom_command(
-#             OUTPUT "${DST}"
-#             COMMAND "${CMAKE_COMMAND}" -E make_directory "${DST_DIR}"
-#             COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${SRC}" "${DST}"
-#             DEPENDS "${SRC}"
-#         )
-#     endforeach()
-#
-#     # Cleanup block (Configuration time)
-#     if(EXISTS "${_GLOBAL_STAGING}")
-#         file(GLOB_RECURSE _ACTUAL_STAGING_FILES "${_GLOBAL_STAGING}/*.as")
-#         foreach(_ACTUAL_FILE IN LISTS _ACTUAL_STAGING_FILES)
-#             list(FIND _EXPECTED_STAGING_FILES "${_ACTUAL_FILE}" _FOUND_INDEX)
-#             if(_FOUND_INDEX EQUAL -1)
-#                 message(STATUS "[Cleanup] Removing disabled script: ${_ACTUAL_FILE}")
-#                 file(REMOVE "${_ACTUAL_FILE}")
-#             endif()
-#         endforeach()
-#     endif()
-# endfunction()
+set(_stage_dir "${PROJECT_BINARY_DIR}/_staging")
+
+# add_swf(<path without extension> [DEBUG_ONLY] [NO_FPS_PATCH] [<class.as> ...])
+function(add_swf name)
+    cmake_parse_arguments(PARSE_ARGV 1 swf "DEBUG_ONLY;NO_FPS_PATCH" "" "")
+    if(swf_DEBUG_ONLY AND NOT IS_DEBUG_BUILD)
+        return()
+    endif()
+
+    string(REPLACE "/" "_" id "${name}")
+    set(target "AS_${id}")
+    set(xml "${PROJECT_SOURCE_DIR}/source/swf/${name}.xml")
+    set(output "${PROJECT_BINARY_DIR}/interface/${name}.swf")
+    if(NOT EXISTS "${xml}")
+        message(FATAL_ERROR "${target}: missing XML source ${xml}")
+    endif()
+
+    if(ENABLE_FPS_PATCH AND NOT swf_NO_FPS_PATCH)
+        set(patched "${_stage_dir}/xml/${name}.xml")
+        set(patcher "${PROJECT_SOURCE_DIR}/tools/xml_fps_patcher.py")
+        add_custom_command(
+            OUTPUT "${patched}"
+            COMMAND "${Python3_EXECUTABLE}" "${patcher}" --file "${xml}" --output "${patched}" --fps 120
+            DEPENDS "${xml}" "${patcher}"
+            COMMENT "Patching FPS for ${name}.xml"
+            VERBATIM
+        )
+        set(xml "${patched}")
+    endif()
+
+    # Cache the XML conversion separately only if a second pass is needed.
+    set(classes ${swf_UNPARSED_ARGUMENTS})
+    if(classes)
+        set(base "${PROJECT_BINARY_DIR}/interface/base/${name}.swf")
+    else()
+        set(base "${output}")
+    endif()
+    # Make does not track command changes. Invalidate this conversion when
+    # switching the XML input, the FFDec command or the need for a base SWF.
+    set(settings "${_stage_dir}/${target}.txt")
+    file(CONFIGURE OUTPUT "${settings}" CONTENT "@_ffdec@\n@xml@\n@base@\n" @ONLY)
+    cmake_path(GET base PARENT_PATH base_dir)
+    add_custom_command(
+        OUTPUT "${base}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${base_dir}"
+        COMMAND ${_ffdec} -xml2swf "${xml}" "${base}"
+        DEPENDS "${xml}" "${settings}" ${_ffdec_files}
+        COMMENT "Converting ${name}.xml"
+        VERBATIM
+    )
+
+    set(sources "")
+    if(classes)
+        set(source_dir "${PROJECT_SOURCE_DIR}/source/actionscript")
+        set(versioned "")
+        set(classpaths "")
+        foreach(src IN LISTS classes)
+            # Strip the source group (Common/, Vanilla/, etc.) for FFDec.
+            string(REGEX REPLACE "^[^/]+/" "" class "${src}")
+            if(NOT src MATCHES "^[^/]+/.+\\.as$" OR NOT EXISTS "${source_dir}/${src}")
+                message(FATAL_ERROR "${target}: invalid ActionScript source '${src}'")
+            endif()
+            if(class IN_LIST classpaths)
+                message(FATAL_ERROR "${target}: duplicate class '${class}'")
+            endif()
+            list(APPEND classpaths "${class}")
+            list(APPEND sources "${source_dir}/${src}")
+            if(class IN_LIST VERSION_METADATA_TARGETS)
+                list(APPEND versioned "${class}")
+            endif()
+        endforeach()
+
+        set(stage_script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/StageActionScript.cmake")
+        set(stage "${_stage_dir}/${target}")
+        set(manifest "${stage}.cmake")
+        set(version_dependency "")
+        if(versioned)
+            set(version_dependency "${PROJECT_SOURCE_DIR}/Version.cmake")
+        endif()
+        file(CONFIGURE OUTPUT "${manifest}" CONTENT [=[
+set(classes "@classes@")
+set(versioned "@versioned@")
+]=] @ONLY)
+
+        cmake_path(GET output PARENT_PATH output_dir)
+        add_custom_command(
+            OUTPUT "${output}"
+            COMMAND "${CMAKE_COMMAND}" "-DSTAGE=${stage}" "-DSOURCE_DIR=${source_dir}"
+                "-DOUTPUT_DIR=${output_dir}" -P "${stage_script}"
+            COMMAND ${_ffdec} -config autoDeobfuscate=false,decompile=false -onerror abort
+                -importScript "${base}" "${output}" "${stage}"
+            DEPENDS "${base}" ${sources} "${manifest}" "${stage_script}" ${version_dependency} ${_ffdec_files}
+            COMMENT "Importing ActionScript into ${name}.swf"
+            VERBATIM
+        )
+    endif()
+
+    add_custom_target("${target}" DEPENDS "${output}" SOURCES ${sources})
+    add_dependencies(ActionScript "${target}")
+    list(APPEND SWF_COMPILED_OUTPUTS "${output}")
+    set(SWF_COMPILED_OUTPUTS "${SWF_COMPILED_OUTPUTS}" PARENT_SCOPE)
+endfunction()

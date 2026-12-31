@@ -86,7 +86,8 @@ def patch_xml(input_file, output_file, target_fps=120.0):
         content = f.read()
 
     fr_match = re.search(r'frameRate="([^"]+)"', content)
-    if not fr_match: return
+    if not fr_match:
+        raise ValueError(f"No frameRate in {input_file}")
     orig_fps = float(fr_match.group(1))
     if orig_fps >= target_fps:
         if input_file != output_file:
@@ -202,7 +203,10 @@ def patch_xml(input_file, output_file, target_fps=120.0):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description='Patch SkyUI XML for higher frame rates')
-    parser.add_argument('--file', required=True, help='Path to XML file to patch in-place')
+    parser.add_argument('--file', required=True, help='Source XML file')
+    parser.add_argument('--output', help='Destination XML file (default: patch in place)')
     parser.add_argument('--fps', type=float, default=120.0, help='Target frame rate')
     args = parser.parse_args()
-    if args.file: patch_xml(args.file, args.file, target_fps=args.fps)
+    if args.output:
+        os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
+    patch_xml(args.file, args.output or args.file, target_fps=args.fps)

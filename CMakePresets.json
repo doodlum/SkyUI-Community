@@ -10,10 +10,21 @@
             "name": "_base",
             "hidden": true,
             "cacheVariables": {
+                "SKYUI_INTERFACE_ONLY": false,
                 "SkyrimSE_PATH": {
                     "type": "PATH",
                     "value": "$env{SkyrimSE_PATH}"
                 }
+            }
+        },
+        {
+            "name": "swf",
+            "displayName": "Interface only",
+            "description": "Build SWFs without Skyrim, Papyrus, Proton or deployment.",
+            "binaryDir": "${sourceDir}/build/swf",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "SKYUI_INTERFACE_ONLY": true
             }
         },
         {
@@ -49,15 +60,24 @@
     ],
     "buildPresets": [
         {
+            "name": "swf",
+            "displayName": "Interface only",
+            "configurePreset": "swf",
+            "configuration": "Debug",
+            "jobs": 0
+        },
+        {
             "name": "debug",
             "displayName": "Debug",
             "configurePreset": "debug",
+            "configuration": "Debug",
             "jobs": 0
         },
         {
             "name": "release",
             "displayName": "Release",
             "configurePreset": "release",
+            "configuration": "Release",
             "jobs": 0
         }
     ]

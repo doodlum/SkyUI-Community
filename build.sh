@@ -3,6 +3,7 @@
 #
 # Usage:
 #   ./build.sh            -- choose mode interactively
+#   ./build.sh swf        -- compile the interface only
 #   ./build.sh debug      -- compile + deploy to MOD_DEBUG_PATH
 #   ./build.sh release    -- full pipeline: compile -> BSA -> ZIP
 #
@@ -11,35 +12,44 @@
 #   MOD_DEBUG_PATH   -- mod folder for debug deployment
 
 set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
 # --- Parse argument ---
 
 MODE="${1:-}"
 
 case "${MODE,,}" in
-    debug|release) MODE="${MODE,,}" ;;
+    debug|release|swf) MODE="${MODE,,}" ;;
     "")
         echo
         echo " Select build mode:"
         echo "   [1] debug    - compile + deploy to mod folder"
         echo "   [2] release  - full pipeline: compile -> BSA -> ZIP"
+        echo "   [3] swf      - interface only, no deployment"
         echo
-        read -rp "Enter choice [1/2]: " MODE_CHOICE
+        read -rp "Enter choice [1/2/3]: " MODE_CHOICE
         case "$MODE_CHOICE" in
             1) MODE=debug ;;
             2) MODE=release ;;
+            3) MODE=swf ;;
             *) echo "ERROR: Invalid choice."; exit 1 ;;
         esac
         ;;
     *)
-        echo "ERROR: Unknown mode '${MODE}'. Valid values: debug, release"
+        echo "ERROR: Unknown mode '${MODE}'. Valid values: debug, release, swf"
         exit 1
         ;;
 esac
 
+if [[ "$MODE" != swf && -f .env ]]; then
+    while IFS= read -r setting; do
+        export "$setting"
+    done < <(cmake -P cmake/BuildPaths.cmake)
+fi
+
 # --- Locate Skyrim SE ---
 
-if [[ -z "${SkyrimSE_PATH:-}" ]]; then
+if [[ "$MODE" != swf && -z "${SkyrimSE_PATH:-}" ]]; then
     # Standard Steam library on Linux
     DEFAULT_PATH="$HOME/.local/share/Steam/steamapps/common/Skyrim Special Edition"
 
@@ -56,7 +66,7 @@ if [[ -z "${SkyrimSE_PATH:-}" ]]; then
         # Search additional Steam libraries from libraryfolders.vdf
         VDF="$HOME/.local/share/Steam/steamapps/libraryfolders.vdf"
         if [[ -f "$VDF" ]]; then
-            while IFS= read -r line; do
+            while IFS= read -r line <&3; do
                 [[ ! "$line" =~ \"path\"[[:space:]]+\"([^\"]+)\" ]] && continue
                 CANDIDATE="${BASH_REMATCH[1]}/steamapps/common/Skyrim Special Edition"
                 [[ ! -f "${CANDIDATE}/SkyrimSE.exe" ]] && continue
@@ -67,7 +77,7 @@ if [[ -z "${SkyrimSE_PATH:-}" ]]; then
                     SkyrimSE_PATH="${CANDIDATE}"
                     break
                 fi
-            done < "$VDF"
+            done 3< "$VDF"
         fi
     fi
 
@@ -87,9 +97,10 @@ if [[ -z "${SkyrimSE_PATH:-}" ]]; then
     fi
 fi
 
-echo "Using Skyrim SE at: ${SkyrimSE_PATH}"
-export SkyrimSE_PATH
-echo
+if [[ "$MODE" != swf ]]; then
+    echo "Using Skyrim SE at: ${SkyrimSE_PATH}"
+    export SkyrimSE_PATH
+fi
 
 # --- Debug mode: locate output folder ---
 
@@ -122,7 +133,7 @@ fi
 
 echo "=== Configuring [${MODE}] ==="
 echo
-cmake --preset "${MODE}" -Wno-dev
+cmake --preset "${MODE}"
 echo
 
 # --- Build ---
@@ -144,8 +155,9 @@ if [[ "${MODE,,}" == "debug" ]]; then
         echo "Deployed to: dist"
     fi
 elif [[ "${MODE,,}" == "release" ]]; then
-    echo "Release artefacts in: build/release/"
-    echo "  SkyUI_SE.bsa"
-    echo "  SkyUI_SE-<version>.zip"
+    echo "Archive: build/release/SkyUI_SE.bsa"
+    echo "Package: dist/SkyUI_SE-<version>.zip"
+else
+    echo "Interface: build/swf/interface/"
 fi
 echo
